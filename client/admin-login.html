@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { background: linear-gradient(135deg, #0B1F3A 0%, #1a0a3d 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.auth-card { background: white; border-radius: var(--radius-xl); box-shadow: 0 25px 80px rgba(0,0,0,.4); width: 100%; max-width: 420px; overflow: hidden; animation: slideUp .5s ease; }
+.admin-header { background: linear-gradient(135deg, #1a0a3d 0%, #0B1F3A 100%); padding: 2.5rem 2.5rem 2rem; text-align: center; }
+.shield { width: 70px; height: 70px; background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 20px; display: grid; place-items: center; font-size: 2rem; margin: 0 auto 1rem; box-shadow: 0 8px 24px rgba(245,158,11,.3); }
+.admin-header h1 { color: white; font-size: 1.4rem; font-weight: 800; }
+.admin-header p { color: rgba(255,255,255,.5); font-size: .875rem; margin-top: .25rem; }
+.admin-badge { display: inline-flex; align-items: center; gap: .4rem; background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.3); color: var(--amber); padding: .25rem .75rem; border-radius: 100px; font-size: .75rem; font-weight: 700; margin-top: .75rem; }
+.auth-body { padding: 2.5rem; }
+.input-icon { position: relative; }
+.input-icon .icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); }
+.input-icon .form-control { padding-left: 2.75rem; padding-right: 2.5rem; }
+.pw-toggle { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--gray-400); user-select: none; }
+.back-link { position: fixed; top: 1.5rem; left: 1.5rem; color: rgba(255,255,255,.5); font-size: .875rem; transition: var(--transition); }
+.back-link:hover { color: white; }
+.credentials-hint { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem; font-size: .82rem; color: var(--gray-600); }
+.credentials-hint code { background: var(--gray-200); padding: .1rem .4rem; border-radius: 4px; font-family: monospace; }
+</style>
+</head>
+<body>
+<a href="index.html" class="back-link">← Back to Home</a>
+<div class="auth-card">
+  <div class="admin-header">
+    <div class="shield">🛡️</div>
+    <h1>Admin Portal</h1>
+    <p>Secure access for administrators</p>
+    <div class="admin-badge">🔐 Restricted Access</div>
+  </div>
+  <div class="auth-body">
+    <div class="credentials-hint">
+      <strong>Default Admin Credentials:</strong><br>
+      Email: <code>admin@buspass.gov.in</code><br>
+      Password: <code>Admin@123456</code>
+    </div>
+    <div id="alert-container"></div>
+    <form id="adminLoginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label required">Admin Email / Mobile</label>
+        <div class="input-icon">
+          <span class="icon">✉️</span>
+          <input type="text" class="form-control" id="identifier" placeholder="admin@buspass.gov.in" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Password</label>
+        <div class="input-icon relative">
+          <span class="icon">🔒</span>
+          <input type="password" class="form-control" id="password" placeholder="Admin password" required>
+          <span class="pw-toggle" onclick="toggle(this)">👁</span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-full btn-lg mt-2" style="background:linear-gradient(135deg,#1a0a3d,#0B1F3A);color:white" id="loginBtn">
+        <span id="loginText">🛡️ Access Admin Panel</span>
+        <span id="loginSpinner" class="spinner hidden"></span>
+      </button>
+    </form>
+    <div style="text-align:center;margin-top:1.25rem;font-size:.875rem;color:var(--gray-400)">
+      <a href="login.html" style="color:var(--blue-mid)">← User Login</a>
+    </div>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  const user = getUser();
+  if (user?.role === 'admin') window.location.href = 'admin-dashboard.html';
+
+  function toggle(btn) {
+    const el = document.getElementById('password');
+    el.type = el.type === 'password' ? 'text' : 'password';
+    if (btn) btn.textContent = el.type === 'password' ? '👁' : '🙈';
+  }
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const identifier = document.getElementById('identifier').value.trim();
+    const password = document.getElementById('password').value;
+    if (!identifier || !password) { showAlert('alert-container', 'All fields required', 'error'); return; }
+    setLoading('loginBtn', 'loginText', 'loginSpinner', true);
+    try {
+      const res = await fetch('/api/auth/admin-login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showToast('Admin login successful!', 'success');
+        setTimeout(() => window.location.href = 'admin-dashboard.html', 700);
+      } else {
+        showAlert('alert-container', data.message || 'Invalid credentials', 'error');
+      }
+    } catch (err) {
+      showAlert('alert-container', 'Server error. Is the backend running?', 'error');
+    } finally {
+      setLoading('loginBtn', 'loginText', 'loginSpinner', false);
+    }
+  });
+</script>
+</body>
+</html>

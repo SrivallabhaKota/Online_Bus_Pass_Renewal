@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { background: radial-gradient(circle at 80% 20%, rgba(37,99,235,.35), transparent 45%), linear-gradient(135deg, #071324 0%, #1D4ED8 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.auth-card { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 510px; overflow: hidden; animation: slideUp .4s ease; }
+.auth-header { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 2.3rem 2.3rem 1.85rem; text-align: center; }
+.auth-logo { width: 60px; height: 60px; background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; margin: 0 auto 1rem; box-shadow: 0 8px 20px rgba(245,158,11,.3); }
+.auth-header h1 { color: white; font-size: 1.5rem; font-weight: 800; margin-bottom: .3rem; }
+.auth-header p { color: rgba(255,255,255,.7); font-size: .88rem; }
+.auth-body { padding: 2.25rem; }
+.auth-footer { text-align: center; padding-top: 1.25rem; color: var(--gray-500); font-size: .88rem; }
+.auth-footer a { color: var(--blue-mid); font-weight: 700; }
+.input-icon { position: relative; }
+.input-icon .icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); font-size: 1rem; }
+.input-icon .form-control { padding-left: 2.75rem; padding-right: 2.5rem; }
+.password-toggle { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1rem; color: var(--gray-400); user-select: none; }
+.back-link { position: fixed; top: 1.5rem; left: 1.5rem; display: flex; align-items: center; gap: .5rem; color: rgba(255,255,255,.78); font-size: .88rem; font-weight: 600; transition: var(--transition); }
+.back-link:hover { color: white; }
+.strength-bar { height: 5px; border-radius: 3px; background: var(--gray-200); margin-top: .45rem; overflow: hidden; }
+.strength-fill { height: 100%; border-radius: 3px; transition: var(--transition); width: 0; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">← Back to Home</a>
+
+<div class="auth-card">
+  <div class="auth-header">
+    <div class="auth-logo">🚌</div>
+    <h1>Create Account</h1>
+    <p>Register to apply for bus pass renewal</p>
+  </div>
+  <div class="auth-body">
+    <div id="alert-container"></div>
+    <form id="registerForm" novalidate>
+      <div class="form-group">
+        <label class="form-label required">Full Name</label>
+        <div class="input-icon">
+          <span class="icon">👤</span>
+          <input type="text" class="form-control" id="name" placeholder="Enter your full name" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label required">Mobile Number</label>
+          <div class="input-icon">
+            <span class="icon">📱</span>
+            <input type="tel" class="form-control" id="mobile" placeholder="10-digit mobile" maxlength="10" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Email ID</label>
+          <div class="input-icon">
+            <span class="icon">✉️</span>
+            <input type="email" class="form-control" id="email" placeholder="your@email.com" required>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Password</label>
+        <div class="input-icon relative">
+          <span class="icon">🔒</span>
+          <input type="password" class="form-control" id="password" placeholder="Min. 6 characters" required oninput="checkStrength(this.value)">
+          <span class="password-toggle" onclick="togglePwd('password', this)">👁</span>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="form-hint" id="strengthText"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Confirm Password</label>
+        <div class="input-icon relative">
+          <span class="icon">🔒</span>
+          <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required>
+          <span class="password-toggle" onclick="togglePwd('confirmPassword', this)">👁</span>
+        </div>
+      </div>
+      <div style="background:var(--sky);border-radius:var(--radius-sm);padding:.875rem 1rem;margin-bottom:1.25rem;font-size:.84rem;color:var(--gray-600)">
+        🔐 By registering, you agree to our <a href="#" onclick="openTerms('Terms of Service');return false;" style="color:var(--blue-mid);font-weight:600">Terms of Service</a> and <a href="#" onclick="openTerms('Privacy Policy');return false;" style="color:var(--blue-mid);font-weight:600">Privacy Policy</a>.
+      </div>
+      <button type="submit" class="btn btn-navy btn-full btn-lg" id="regBtn">
+        <span id="regText">Create Account</span>
+        <span id="regSpinner" class="spinner hidden"></span>
+      </button>
+    </form>
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Login</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="termsModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title" id="termsTitle">Terms</div>
+      <button class="modal-close" onclick="document.getElementById('termsModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="termsBody" style="font-size:.9rem;color:var(--gray-600);line-height:1.65"></div>
+    <div class="modal-footer">
+      <button class="btn btn-navy" onclick="document.getElementById('termsModal').classList.remove('open')">I Understand</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  const token = getToken();
+  const user = getUser();
+  if (token && user) window.location.href = user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+
+  function openTerms(title) {
+    document.getElementById('termsTitle').textContent = title;
+    document.getElementById('termsBody').textContent = title === 'Terms of Service'
+      ? 'By creating an account, you confirm that all personal, academic/employment, and travel route information submitted for APSRTC Bus Pass issuance is accurate and verifiable.'
+      : 'Your mobile number, email, photograph, and ID documents are stored securely for transit pass verification and official notifications.';
+    document.getElementById('termsModal').classList.add('open');
+  }
+
+  function togglePwd(id, btn) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+
+  function checkStrength(val) {
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const colors = ['', '#EF4444', '#F97316', '#F59E0B', '#10B981', '#059669'];
+    const labels = ['', 'Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+    fill.style.width = (score * 20) + '%';
+    fill.style.background = colors[score] || '';
+    text.textContent = score > 0 ? 'Password strength: ' + labels[score] : '';
+    text.style.color = colors[score] || '';
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!name || !mobile || !email || !password) { showAlert('alert-container', 'All fields are required', 'error'); return; }
+    if (!/^[6-9]\d{9}$/.test(mobile)) { showAlert('alert-container', 'Enter a valid 10-digit mobile number', 'error'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('alert-container', 'Enter a valid email address', 'error'); return; }
+    if (password.length < 6) { showAlert('alert-container', 'Password must be at least 6 characters', 'error'); return; }
+    if (password !== confirmPassword) { showAlert('alert-container', 'Passwords do not match', 'error'); return; }
+
+    setLoading('regBtn', 'regText', 'regSpinner', true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, mobile, email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showToast('Account created! Welcome to AP Bus Pass Portal', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 900);
+      } else {
+        showAlert('alert-container', data.message || 'Registration failed', 'error');
+      }
+    } catch (err) {
+      showAlert('alert-container', 'Server error. Please try again.', 'error');
+    } finally {
+      setLoading('regBtn', 'regText', 'regSpinner', false);
+    }
+  });
+</script>
+</body>
+</html>

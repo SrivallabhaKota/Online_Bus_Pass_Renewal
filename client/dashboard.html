@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.welcome-banner {
+  background: radial-gradient(circle at 85% 20%, rgba(245,158,11,.22), transparent 40%), linear-gradient(135deg, #0A192F 0%, #1D4ED8 100%);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  color: white;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.welcome-banner::after { content: '🚌'; position: absolute; right: 2rem; top: 50%; transform: translateY(-50%); font-size: 5rem; opacity: .12; }
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.action-card { background: white; border-radius: var(--radius); padding: 1.4rem 1.2rem; text-align: center; border: 1.5px solid var(--gray-200); cursor: pointer; transition: var(--transition); }
+.action-card:hover { border-color: var(--blue-mid); transform: translateY(-3px); box-shadow: var(--shadow); }
+.action-card .icon { font-size: 1.9rem; margin-bottom: .65rem; }
+.action-card .label { font-weight: 700; font-size: .9rem; color: var(--navy); margin-bottom: .2rem; }
+.action-card .desc { font-size: .78rem; color: var(--gray-500); }
+
+.notif-btn { position: relative; cursor: pointer; padding: .35rem; }
+.notif-dot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; background: var(--red); border-radius: 50%; border: 2px solid white; }
+
+.app-card { background: white; border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; transition: var(--transition); margin-bottom: 1rem; cursor: pointer; }
+.app-card:hover { border-color: var(--blue-mid); box-shadow: var(--shadow-sm); }
+.app-card-id { font-size: .75rem; font-family: 'Courier New', monospace; color: var(--gray-500); margin-bottom: .25rem; font-weight: 700; }
+.app-card-name { font-weight: 700; color: var(--navy); margin-bottom: .25rem; }
+.app-card-route { color: var(--gray-600); font-size: .88rem; }
+
+.tab-nav { display: flex; gap: 0; border-bottom: 2px solid var(--gray-200); margin-bottom: 1.5rem; overflow-x: auto; }
+.tab-btn { padding: .75rem 1.25rem; font-weight: 600; font-size: .88rem; color: var(--gray-500); border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; transition: var(--transition); background: none; border-top: none; border-left: none; border-right: none; white-space: nowrap; }
+.tab-btn.active { color: var(--blue-mid); border-bottom-color: var(--blue-mid); }
+</style>
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="icon">🚌</div>
+      <div>
+        <div class="title">AP Bus Pass</div>
+        <div class="subtitle">Passenger Portal</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main Menu</div>
+      <div class="sidebar-link active" data-section="home" onclick="showSection('home')">
+        <div class="icon">🏠</div><span>Dashboard</span>
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='apply.html'">
+        <div class="icon">📝</div><span>Apply for Renewal</span>
+      </div>
+      <div class="sidebar-link" data-section="applications" onclick="showSection('applications')">
+        <div class="icon">📋</div><span>My Applications</span>
+      </div>
+      <div class="sidebar-link" data-section="passes" onclick="showSection('passes')">
+        <div class="icon">🎫</div><span>My Bus Passes</span>
+      </div>
+      <div class="nav-section-title">Account</div>
+      <div class="sidebar-link" data-section="payments" onclick="showSection('payments')">
+        <div class="icon">💳</div><span>Payment History</span>
+      </div>
+      <div class="sidebar-link" data-section="notifications" onclick="showSection('notifications')" id="notifLink">
+        <div class="icon">🔔</div><span>Notifications</span>
+        <span class="badge badge-danger" id="notifBadge" style="display:none">0</span>
+      </div>
+      <div class="sidebar-link" data-section="profile" onclick="showSection('profile')">
+        <div class="icon">👤</div><span>Profile Settings</span>
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='verify.html'">
+        <div class="icon">🔍</div><span>Verify a Pass</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebarAvatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarName">Loading...</div>
+          <div class="user-role">Passenger</div>
+        </div>
+        <span style="cursor:pointer;color:rgba(255,255,255,.55);font-size:1rem" onclick="logout()" title="Logout">⏻</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="page-subtitle" id="pageSubtitle">Welcome to your AP Bus Pass portal</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.85rem">
+        <div class="notif-btn" onclick="showSection('notifications')" title="Notifications">
+          <span style="font-size:1.3rem">🔔</span>
+          <div class="notif-dot hidden" id="notifDot"></div>
+        </div>
+        <a href="apply.html" class="btn btn-amber btn-sm">+ New Application</a>
+      </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- HOME SECTION -->
+      <div id="section-home" class="fade-in">
+        <div class="welcome-banner">
+          <div style="font-size:.85rem;color:rgba(255,255,255,.7);margin-bottom:.35rem">Welcome back,</div>
+          <h2 style="font-size:1.55rem;font-weight:800;margin-bottom:.35rem" id="welcomeName">Passenger</h2>
+          <p style="color:rgba(255,255,255,.8);font-size:.92rem">Apply for bus pass renewals, track approval progress, and download QR passes.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card blue" onclick="showSection('applications')" style="cursor:pointer">
+            <div class="stat-icon">📋</div>
+            <div><div class="stat-num" id="statTotal">–</div><div class="stat-label">Total Applications</div></div>
+          </div>
+          <div class="stat-card green" onclick="showSection('passes')" style="cursor:pointer">
+            <div class="stat-icon">✅</div>
+            <div><div class="stat-num" id="statApproved">–</div><div class="stat-label">Approved Passes</div></div>
+          </div>
+          <div class="stat-card amber" onclick="showSection('applications')" style="cursor:pointer">
+            <div class="stat-icon">⏳</div>
+            <div><div class="stat-num" id="statPending">–</div><div class="stat-label">Pending Review</div></div>
+          </div>
+          <div class="stat-card red" onclick="showSection('applications')" style="cursor:pointer">
+            <div class="stat-icon">❌</div>
+            <div><div class="stat-num" id="statRejected">–</div><div class="stat-label">Rejected</div></div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <div class="action-card" onclick="window.location.href='apply.html'">
+            <div class="icon">📝</div>
+            <div class="label">Apply Renewal</div>
+            <div class="desc">Start or resume application</div>
+          </div>
+          <div class="action-card" onclick="showSection('applications')">
+            <div class="icon">🔍</div>
+            <div class="label">Track Status</div>
+            <div class="desc">View all applications</div>
+          </div>
+          <div class="action-card" onclick="showSection('passes')">
+            <div class="icon">📥</div>
+            <div class="label">Download Pass</div>
+            <div class="desc">Get your QR digital pass</div>
+          </div>
+          <div class="action-card" onclick="showSection('payments')">
+            <div class="icon">💳</div>
+            <div class="label">Payments</div>
+            <div class="desc">View transaction history</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header flex-between">
+            <div style="font-weight:700;color:var(--navy)">Recent Applications</div>
+            <button class="btn btn-outline btn-sm" onclick="showSection('applications')">View All</button>
+          </div>
+          <div class="card-body" id="recentApps">
+            <div class="empty-state"><div class="icon">📋</div><p>No applications yet.<br><a href="apply.html" style="color:var(--blue-mid);font-weight:600">Apply for renewal now →</a></p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPLICATIONS SECTION -->
+      <div id="section-applications" class="fade-in hidden">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="filterApps('All')">All</button>
+          <button class="tab-btn" onclick="filterApps('Submitted')">Submitted</button>
+          <button class="tab-btn" onclick="filterApps('Under Review')">Under Review</button>
+          <button class="tab-btn" onclick="filterApps('Approved')">Approved</button>
+          <button class="tab-btn" onclick="filterApps('Rejected')">Rejected</button>
+          <button class="tab-btn" onclick="filterApps('Draft')">Drafts</button>
+        </div>
+        <div id="appsContainer"></div>
+      </div>
+
+      <!-- PASSES SECTION -->
+      <div id="section-passes" class="fade-in hidden">
+        <div id="passesContainer">
+          <div class="empty-state"><div class="icon">🎫</div><p>No approved passes yet.</p></div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS SECTION -->
+      <div id="section-payments" class="fade-in hidden">
+        <div class="card">
+          <div class="card-header"><div style="font-weight:700;color:var(--navy)">Payment History</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>App ID</th><th>Category &amp; Plan</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="paymentTableBody"><tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--gray-400)">No payments yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS SECTION -->
+      <div id="section-notifications" class="fade-in hidden">
+        <div class="flex-between mb-3">
+          <div style="font-weight:700;color:var(--navy)">Notifications</div>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all as read</button>
+        </div>
+        <div id="notificationsContainer">
+          <div class="empty-state"><div class="icon">🔔</div><p>No notifications</p></div>
+        </div>
+      </div>
+
+      <!-- PROFILE SECTION -->
+      <div id="section-profile" class="fade-in hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div style="font-weight:700;color:var(--navy)">Edit Profile</div></div>
+            <div class="card-body">
+              <div id="profileAlert"></div>
+              <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" id="pName" placeholder="Full name"></div>
+              <div class="form-group"><label class="form-label">Email ID</label><input type="email" class="form-control" id="pEmail" placeholder="Email"></div>
+              <div class="form-group"><label class="form-label">Mobile Number</label><input type="text" class="form-control" id="pMobile" disabled style="background:var(--gray-50)"></div>
+              <button class="btn btn-navy btn-full" onclick="updateProfile()">Save Changes</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div style="font-weight:700;color:var(--navy)">Change Password</div></div>
+            <div class="card-body">
+              <div id="pwAlert"></div>
+              <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-control" id="currentPw" placeholder="Current password"></div>
+              <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-control" id="newPw" placeholder="Min. 6 characters"></div>
+              <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" class="form-control" id="confirmPw" placeholder="Confirm new password"></div>
+              <button class="btn btn-navy btn-full" onclick="changePassword()">Update Password</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Application Detail Modal -->
+<div class="modal-overlay" id="appModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Application Details</div>
+      <button class="modal-close" onclick="closeModal('appModal')">✕</button>
+    </div>
+    <div class="modal-body" id="appModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('appModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  requireAuth();
+  const user = getUser();
+  let allApplications = [];
+  let currentFilter = 'All';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (user) {
+      document.getElementById('sidebarName').textContent = user.name;
+      document.getElementById('sidebarAvatar').textContent = getInitials(user.name);
+      document.getElementById('welcomeName').textContent = user.name.split(' ')[0];
+    }
+    loadApplications();
+    loadNotifications();
+  });
+
+  async function loadApplications() {
+    const data = await apiRequest('/applications/my');
+    if (!data?.success) return;
+    allApplications = data.applications || [];
+    updateStats();
+    renderRecentApps();
+    renderAllApps();
+    renderPasses();
+    renderPayments();
+  }
+
+  function updateStats() {
+    document.getElementById('statTotal').textContent = allApplications.length;
+    document.getElementById('statApproved').textContent = allApplications.filter(a => a.applicationStatus === 'Approved').length;
+    document.getElementById('statPending').textContent = allApplications.filter(a => ['Submitted','Under Review'].includes(a.applicationStatus)).length;
+    document.getElementById('statRejected').textContent = allApplications.filter(a => a.applicationStatus === 'Rejected').length;
+  }
+
+  function renderRecentApps() {
+    const el = document.getElementById('recentApps');
+    const recent = allApplications.slice(0, 3);
+    if (!recent.length) {
+      el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No applications yet.<br><a href="apply.html" style="color:var(--blue-mid);font-weight:600">Apply for renewal now →</a></p></div>`;
+      return;
+    }
+    el.innerHTML = recent.map(a => appCardHTML(a)).join('');
+  }
+
+  function filterApps(status) {
+    currentFilter = status;
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.textContent.trim().startsWith(status === 'Draft' ? 'Draft' : status));
+    });
+    renderAllApps();
+  }
+
+  function renderAllApps() {
+    const filtered = currentFilter === 'All' ? allApplications : allApplications.filter(a => a.applicationStatus === currentFilter);
+    const el = document.getElementById('appsContainer');
+    if (!filtered.length) { el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No applications found.</p></div>`; return; }
+    el.innerHTML = filtered.map(a => appCardHTML(a)).join('');
+  }
+
+  function appCardHTML(a) {
+    return `<div class="app-card" onclick="viewApp('${a._id}')">
+      <div>
+        <div class="app-card-id">📋 ${escapeHTML(a.applicationId)}</div>
+        <div class="app-card-name">${escapeHTML(a.personalDetails?.fullName || 'N/A')}</div>
+        <div class="app-card-route">🚌 ${escapeHTML(a.travelDetails?.boardingPoint || '?')} → ${escapeHTML(a.travelDetails?.destination || '?')} &nbsp;|&nbsp; ${escapeHTML(a.passCategory || '')} (${escapeHTML(a.passPlan || 'Monthly')})</div>
+        <div style="margin-top:.5rem;font-size:.8rem;color:var(--gray-500)">Updated: ${formatDate(a.updatedAt || a.createdAt)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.6rem">
+        ${getStatusBadge(a.applicationStatus)}
+        ${a.applicationStatus === 'Approved' ? `<button class="btn btn-success btn-sm" onclick="event.stopPropagation();downloadPass('${a._id}')">📥 Pass</button>` : ''}
+        ${a.applicationStatus === 'Draft' ? `<div style="display:flex;gap:.4rem"><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();window.location.href='apply.html'">Resume</button><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();discardDraft('${a._id}')">🗑</button></div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  async function discardDraft(id) {
+    if (!confirm('Discard this draft application?')) return;
+    const data = await apiRequest(`/applications/${id}`, { method: 'DELETE' });
+    if (data?.success) {
+      showToast('Draft discarded', 'success');
+      loadApplications();
+    } else {
+      showToast(data?.message || 'Failed to discard draft', 'error');
+    }
+  }
+
+  function renderPasses() {
+    const approved = allApplications.filter(a => a.applicationStatus === 'Approved' && a.busPass?.passNumber);
+    const el = document.getElementById('passesContainer');
+    if (!approved.length) { el.innerHTML = `<div class="empty-state"><div class="icon">🎫</div><p>No approved passes yet.</p></div>`; return; }
+    el.innerHTML = approved.map(a => `
+      <div style="margin-bottom:2rem">
+        <div class="bus-pass-card">
+          <div class="bus-pass-header">
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <div style="font-size:1.5rem">🚌</div>
+              <div><div style="font-weight:800;font-size:1rem">APSRTC Digital Bus Pass</div><div style="font-size:.74rem;color:rgba(255,255,255,.6)">Government of Andhra Pradesh</div></div>
+            </div>
+            <div class="badge badge-success">✓ VALID</div>
+          </div>
+          <div class="bus-pass-body">
+            <div class="pass-photo">
+              ${a.documents?.photo ? `<img src="${escapeHTML(getFileUrl(a.documents.photo))}" alt="Photo">` : '👤'}
+            </div>
+            <div class="pass-info">
+              <div class="name">${escapeHTML(a.personalDetails?.fullName)}</div>
+              <div class="route">🚌 ${escapeHTML(a.travelDetails?.boardingPoint)} ↔ ${escapeHTML(a.travelDetails?.destination)}</div>
+              <div class="pass-meta">
+                <div class="pass-meta-item"><div class="meta-label">Category &amp; Plan</div><div class="meta-value">${escapeHTML(a.passCategory)} (${escapeHTML(a.passPlan || 'Monthly')})</div></div>
+                <div class="pass-meta-item"><div class="meta-label">Valid Until</div><div class="meta-value">${formatDate(a.busPass?.validUntil)}</div></div>
+                <div class="pass-meta-item"><div class="meta-label">Pass Number</div><div class="meta-value" style="font-size:.82rem">${escapeHTML(a.busPass?.passNumber)}</div></div>
+                <div class="pass-meta-item"><div class="meta-label">Issued On</div><div class="meta-value">${formatDate(a.busPass?.validFrom)}</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bus-pass-footer">
+            <div class="pass-number">🔖 ${escapeHTML(a.busPass?.passNumber)}</div>
+            ${a.busPass?.qrCode ? `<img src="${a.busPass.qrCode}" style="width:64px;height:64px;border-radius:8px;background:white;padding:4px">` : ''}
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn btn-navy" onclick="downloadPass('${a._id}')">📥 Download / Print PDF</button>
+          <a class="btn btn-outline btn-sm" href="verify.html?pass=${encodeURIComponent(a.busPass.passNumber)}" target="_blank">🔍 Verify Online</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderPayments() {
+    const payments = allApplications.filter(a => a.payment?.status === 'Completed');
+    const tbody = document.getElementById('paymentTableBody');
+    if (!payments.length) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--gray-400)">No payments yet</td></tr>`; return; }
+    tbody.innerHTML = payments.map(a => `
+      <tr>
+        <td><code style="font-size:.8rem">${escapeHTML(a.applicationId)}</code></td>
+        <td>${escapeHTML(a.passCategory)} (${escapeHTML(a.passPlan || 'Monthly')})</td>
+        <td><strong>${formatCurrency(a.payment.amount)}</strong></td>
+        <td>${escapeHTML(a.payment.method || 'N/A')}</td>
+        <td><code style="font-size:.8rem">${escapeHTML(a.payment.transactionId || 'N/A')}</code></td>
+        <td>${formatDate(a.payment.paidAt)}</td>
+        <td><span class="badge badge-success">✓ Completed</span></td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadNotifications() {
+    const data = await apiRequest('/users/notifications');
+    if (!data?.success) return;
+    const notifs = data.notifications || [];
+    const unread = notifs.filter(n => !n.read).length;
+    const badge = document.getElementById('notifBadge');
+    const dot = document.getElementById('notifDot');
+    if (unread > 0) {
+      badge.textContent = unread;
+      badge.style.display = '';
+      dot.classList.remove('hidden');
+    } else {
+      badge.style.display = 'none';
+      dot.classList.add('hidden');
+    }
+    const el = document.getElementById('notificationsContainer');
+    if (!notifs.length) return;
+    el.innerHTML = notifs.map(n => `
+      <div style="background:${n.read ? 'white' : 'var(--sky)'};border:1.5px solid ${n.read ? 'var(--gray-200)' : 'var(--blue-light)'};border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:.75rem;display:flex;gap:1rem;align-items:flex-start">
+        <span style="font-size:1.3rem;flex-shrink:0">🔔</span>
+        <div style="flex:1"><div style="font-size:.9rem;color:var(--gray-800)">${escapeHTML(n.message)}</div><div style="font-size:.78rem;color:var(--gray-500);margin-top:.25rem">${formatDateTime(n.createdAt)}</div></div>
+        ${!n.read ? '<span class="badge badge-info" style="flex-shrink:0">New</span>' : ''}
+      </div>
+    `).join('');
+  }
+
+  async function markAllRead() {
+    await apiRequest('/users/notifications/read-all', { method: 'PATCH' });
+    loadNotifications();
+    showToast('All notifications marked as read', 'success');
+  }
+
+  async function viewApp(id) {
+    const data = await apiRequest(`/applications/${id}`);
+    if (!data?.success) return;
+    const a = data.application;
+    document.getElementById('appModalBody').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <div><div style="font-weight:700;font-size:1.1rem">${escapeHTML(a.personalDetails?.fullName)}</div><code style="font-size:.8rem;color:var(--gray-500)">${escapeHTML(a.applicationId)}</code></div>
+        ${getStatusBadge(a.applicationStatus)}
+      </div>
+      ${a.adminRemarks ? `<div class="alert alert-${a.applicationStatus === 'Rejected' ? 'error' : 'info'}" style="margin-bottom:1.5rem"><strong>Admin Remarks:</strong> ${escapeHTML(a.adminRemarks)}</div>` : ''}
+      <div class="grid-2" style="margin-bottom:1.5rem">
+        <div><div style="font-size:.75rem;color:var(--gray-500);margin-bottom:.25rem">ROUTE</div><strong>🚌 ${escapeHTML(a.travelDetails?.boardingPoint)} → ${escapeHTML(a.travelDetails?.destination)}</strong></div>
+        <div><div style="font-size:.75rem;color:var(--gray-500);margin-bottom:.25rem">CATEGORY &amp; PLAN</div><strong>${escapeHTML(a.passCategory)} (${escapeHTML(a.passPlan || 'Monthly')})</strong></div>
+        <div><div style="font-size:.75rem;color:var(--gray-500);margin-bottom:.25rem">PAYMENT</div><strong>${formatCurrency(a.payment?.amount || 0)} – ${escapeHTML(a.payment?.status || 'Pending')}</strong></div>
+        <div><div style="font-size:.75rem;color:var(--gray-500);margin-bottom:.25rem">APPLIED ON</div><strong>${formatDate(a.createdAt)}</strong></div>
+      </div>
+      <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:1rem">
+        <div style="font-weight:700;margin-bottom:.75rem">Application Timeline</div>
+        <ul class="timeline">
+          <li class="timeline-item"><div class="timeline-dot done">✓</div><div class="timeline-content"><div class="timeline-title">Application Created</div><div class="timeline-time">${formatDateTime(a.createdAt)}</div></div></li>
+          ${a.applicationStatus !== 'Draft' ? `<li class="timeline-item"><div class="timeline-dot done">✓</div><div class="timeline-content"><div class="timeline-title">Payment Completed</div><div class="timeline-time">${formatDateTime(a.payment?.paidAt)}</div></div></li>` : ''}
+          <li class="timeline-item"><div class="timeline-dot ${a.applicationStatus === 'Approved' ? 'done' : a.applicationStatus === 'Rejected' ? 'rejected' : a.applicationStatus === 'Under Review' ? 'active' : 'pending'}">${a.applicationStatus === 'Approved' ? '✓' : a.applicationStatus === 'Rejected' ? '✕' : '🔍'}</div><div class="timeline-content"><div class="timeline-title">Admin Review</div><div class="timeline-time">${a.reviewedAt ? formatDateTime(a.reviewedAt) : 'Awaiting review'}</div></div></li>
+          ${a.applicationStatus === 'Approved' ? `<li class="timeline-item"><div class="timeline-dot done">🎫</div><div class="timeline-content"><div class="timeline-title">Bus Pass Generated</div><div class="timeline-time">${formatDateTime(a.busPass?.generatedAt)}</div></div></li>` : ''}
+        </ul>
+      </div>
+      ${a.applicationStatus === 'Approved' && a.busPass ? `<div style="margin-top:1.5rem;text-align:center"><button class="btn btn-success" onclick="downloadPass('${a._id}')">📥 Download Digital Pass</button></div>` : ''}
+    `;
+    openModal('appModal');
+  }
+
+  function downloadPass(appId) {
+    const a = allApplications.find(x => x._id === appId);
+    if (!a || !a.busPass) { showToast('Pass not available yet', 'warning'); return; }
+    const photoHtml = a.documents?.photo
+      ? `<img src="${escapeHTML(getFileUrl(a.documents.photo))}" style="width:84px;height:100px;border-radius:8px;object-fit:cover;border:3px solid rgba(255,255,255,.35)">`
+      : `<div class="photo">👤</div>`;
+    const win = window.open('', '_blank', 'width=800,height=600');
+    win.document.write(`<!DOCTYPE html><html><head><title>Bus Pass – ${escapeHTML(a.busPass.passNumber)}</title>
+    <style>
+    body{margin:0;padding:40px;font-family:Arial,sans-serif;background:#f0f4f8}
+    .card{background:linear-gradient(135deg,#0A192F 0%,#132F5B 45%,#1D4ED8 100%);border-radius:20px;padding:0;overflow:hidden;color:white;max-width:600px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .hdr{padding:20px 28px 16px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:center}
+    .body{padding:24px 28px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+    .photo{width:84px;height:100px;border-radius:8px;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:2.5rem}
+    .info h2{font-size:1.3rem;margin:0 0 6px}
+    .route{color:#FCD34D;font-weight:700;margin-bottom:10px}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ml{font-size:.7rem;color:rgba(255,255,255,.55)}
+    .mv{font-weight:700;font-size:.9rem}
+    .ftr{padding:14px 28px 20px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center}
+    .stamp{font-size:.8rem;font-family:monospace;color:rgba(255,255,255,.75)}
+    .qr{border-radius:6px;background:white;padding:4px}
+    .badge{background:#10B981;color:white;padding:4px 12px;border-radius:100px;font-size:.75rem;font-weight:700}
+    </style></head><body>
+    <div class="card">
+      <div class="hdr"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.5rem">🚌</span><div><div style="font-weight:800">APSRTC Digital Bus Pass</div><div style="font-size:.75rem;color:rgba(255,255,255,.6)">Government of Andhra Pradesh</div></div></div><div class="badge">✓ VALID</div></div>
+      <div class="body">
+        ${photoHtml}
+        <div class="info">
+          <h2>${escapeHTML(a.personalDetails?.fullName)}</h2>
+          <div class="route">🚌 ${escapeHTML(a.travelDetails?.boardingPoint)} ↔ ${escapeHTML(a.travelDetails?.destination)}</div>
+          <div class="meta">
+            <div><div class="ml">CATEGORY &amp; PLAN</div><div class="mv">${escapeHTML(a.passCategory)} (${escapeHTML(a.passPlan || 'Monthly')})</div></div>
+            <div><div class="ml">VALID UNTIL</div><div class="mv">${formatDate(a.busPass?.validUntil)}</div></div>
+            <div><div class="ml">PASS NUMBER</div><div class="mv" style="font-size:.8rem">${escapeHTML(a.busPass?.passNumber)}</div></div>
+            <div><div class="ml">ISSUED ON</div><div class="mv">${formatDate(a.busPass?.validFrom)}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ftr"><div class="stamp">🔖 ${escapeHTML(a.busPass?.passNumber)}</div>${a.busPass?.qrCode ? `<img class="qr" src="${a.busPass.qrCode}" width="72" height="72">` : ''}</div>
+    </div>
+    <div style="text-align:center;margin-top:20px;font-size:.8rem;color:#64748B">Official digital bus pass issued via AP Bus Pass Portal.</div>
+    <script>setTimeout(() => window.print(), 350);<\/script></body></html>`);
+    win.document.close();
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  const sections = ['home','applications','passes','payments','notifications','profile'];
+  const titles = {
+    home: ['Dashboard', 'Welcome to AP Bus Pass Portal'],
+    applications: ['My Applications', 'Track your renewal applications'],
+    passes: ['My Bus Passes', 'Download and view approved passes'],
+    payments: ['Payment History', 'All your payment transactions'],
+    notifications: ['Notifications', 'Updates about your applications'],
+    profile: ['Profile Settings', 'Manage your account details']
+  };
+
+  function showSection(name) {
+    sections.forEach(s => {
+      document.getElementById(`section-${s}`)?.classList.toggle('hidden', s !== name);
+    });
+    document.querySelectorAll('.sidebar-link[data-section]').forEach(l => {
+      l.classList.toggle('active', l.dataset.section === name);
+    });
+    const t = titles[name] || ['Dashboard', ''];
+    document.getElementById('pageTitle').textContent = t[0];
+    document.getElementById('pageSubtitle').textContent = t[1];
+    toggleSidebar(false);
+    if (name === 'profile') loadProfile();
+  }
+
+  async function loadProfile() {
+    const data = await apiRequest('/users/profile');
+    if (data?.success) {
+      document.getElementById('pName').value = data.user.name;
+      document.getElementById('pEmail').value = data.user.email;
+      document.getElementById('pMobile').value = data.user.mobile;
+    }
+  }
+
+  async function updateProfile() {
+    const name = document.getElementById('pName').value.trim();
+    const email = document.getElementById('pEmail').value.trim();
+    const data = await apiRequest('/users/profile', { method: 'PUT', body: JSON.stringify({ name, email }) });
+    if (data?.success) {
+      showToast('Profile updated!', 'success');
+      localStorage.setItem('user', JSON.stringify({ ...getUser(), name: data.user.name, email: data.user.email }));
+      document.getElementById('sidebarName').textContent = data.user.name;
+      document.getElementById('sidebarAvatar').textContent = getInitials(data.user.name);
+      document.getElementById('welcomeName').textContent = data.user.name.split(' ')[0];
+    } else {
+      showAlert('profileAlert', data?.message || 'Update failed', 'error');
+    }
+  }
+
+  async function changePassword() {
+    const currentPassword = document.getElementById('currentPw').value;
+    const newPassword = document.getElementById('newPw').value;
+    const confirm = document.getElementById('confirmPw').value;
+    if (newPassword !== confirm) { showAlert('pwAlert', 'New passwords do not match', 'error'); return; }
+    const data = await apiRequest('/users/change-password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) });
+    if (data?.success) {
+      showToast('Password changed!', 'success');
+      document.getElementById('currentPw').value = '';
+      document.getElementById('newPw').value = '';
+      document.getElementById('confirmPw').value = '';
+    } else {
+      showAlert('pwAlert', data?.message || 'Failed', 'error');
+    }
+  }
+
+  function toggleSidebar(force) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    bd.classList.toggle('open', open);
+  }
+</script>
+</body>
+</html>

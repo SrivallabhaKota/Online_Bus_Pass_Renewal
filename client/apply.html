@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply for Bus Pass Renewal – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.apply-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+.apply-sidebar { background: linear-gradient(180deg, #0A192F 0%, #0F2342 100%); padding: 2rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.apply-sidebar-brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 2.25rem; }
+.apply-sidebar-brand .icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 11px; display: grid; place-items: center; font-size: 1.2rem; }
+.apply-sidebar-brand h2 { font-family: var(--font-head); color: white; font-size: 1rem; font-weight: 700; }
+.apply-sidebar-brand p { color: rgba(255,255,255,.55); font-size: .74rem; }
+.apply-steps-nav { list-style: none; }
+.apply-step-nav-item { display: flex; align-items: center; gap: .875rem; padding: .82rem .75rem; border-radius: var(--radius-sm); margin-bottom: .25rem; cursor: pointer; transition: var(--transition); }
+.apply-step-nav-item:hover { background: rgba(255,255,255,.06); }
+.apply-step-nav-item .step-n { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: rgba(255,255,255,.55); flex-shrink: 0; transition: var(--transition); }
+.apply-step-nav-item .step-txt { color: rgba(255,255,255,.55); font-size: .88rem; }
+.apply-step-nav-item.active .step-n { border-color: var(--amber); background: var(--amber); color: var(--navy); }
+.apply-step-nav-item.active .step-txt { color: white; font-weight: 700; }
+.apply-step-nav-item.done .step-n { border-color: var(--green); background: var(--green); color: white; }
+.apply-step-nav-item.done .step-txt { color: rgba(255,255,255,.82); }
+.apply-main { padding: 2.5rem; background: var(--gray-50); }
+.step-card { background: white; border-radius: var(--radius-lg); padding: 2.25rem; border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); max-width: 740px; }
+.step-head { margin-bottom: 1.75rem; padding-bottom: 1.15rem; border-bottom: 1.5px solid var(--gray-100); }
+.step-head h2 { font-family: var(--font-head); font-size: 1.35rem; font-weight: 800; color: var(--navy); margin-bottom: .25rem; }
+.step-head p { color: var(--gray-500); font-size: .9rem; }
+.step-badge { display: inline-flex; align-items: center; gap: .4rem; background: var(--sky); color: var(--blue-mid); font-size: .78rem; font-weight: 700; padding: .3rem .9rem; border-radius: 100px; margin-bottom: .65rem; }
+.step-nav-btns { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.4rem; border-top: 1.5px solid var(--gray-100); }
+.category-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.category-card { border: 2px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem 1rem; text-align: center; cursor: pointer; transition: var(--transition); background: white; }
+.category-card:hover { border-color: var(--blue-mid); background: var(--sky); }
+.category-card.selected { border-color: var(--blue-mid); background: var(--sky); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.category-card .cat-icon { font-size: 1.9rem; margin-bottom: .55rem; }
+.category-card h3 { font-weight: 700; font-size: .95rem; color: var(--navy); margin-bottom: .2rem; }
+.category-card p { font-size: .78rem; color: var(--gray-500); }
+.plan-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; margin-bottom: 1.5rem; }
+.plan-card { border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); padding: .9rem; cursor: pointer; transition: var(--transition); display: flex; justify-content: space-between; align-items: center; background: white; }
+.plan-card:hover { border-color: var(--blue-mid); }
+.plan-card.selected { border-color: var(--blue-mid); background: var(--sky); }
+.plan-name { font-weight: 700; font-size: .88rem; color: var(--navy); }
+.plan-days { font-size: .75rem; color: var(--gray-500); }
+.plan-price { font-family: var(--font-head); font-weight: 800; color: var(--blue-mid); font-size: 1rem; }
+.payment-summary { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem; }
+.payment-row { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--gray-200); font-size: .9rem; }
+.payment-row:last-child { border-bottom: none; font-weight: 800; font-size: 1.05rem; color: var(--navy); padding-top: .75rem; }
+.upi-input { display: flex; gap: .5rem; margin-top: .5rem; }
+.upi-input input { flex: 1; }
+.card-form { display: grid; gap: 1rem; margin-top: .5rem; }
+.success-state { text-align: center; padding: 2rem 0; }
+.success-icon { font-size: 4rem; margin-bottom: 1rem; }
+.progress-bar { height: 7px; background: var(--gray-200); border-radius: 4px; margin-bottom: 1.75rem; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-mid), var(--blue-light)); border-radius: 4px; transition: width .45s ease; }
+@media (max-width: 768px) {
+  .apply-layout { grid-template-columns: 1fr; }
+  .apply-sidebar { display: none; }
+  .apply-main { padding: 1.15rem; }
+  .step-card { padding: 1.5rem; }
+  .category-select, .plan-select { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="apply-layout">
+  <aside class="apply-sidebar">
+    <div class="apply-sidebar-brand">
+      <div class="icon">🚌</div>
+      <div>
+        <h2>Bus Pass Renewal</h2>
+        <p>AP Government Portal</p>
+      </div>
+    </div>
+    <ul class="apply-steps-nav" id="stepsNav">
+      <li class="apply-step-nav-item active" data-step="1" onclick="jumpToStep(1)"><div class="step-n">1</div><div class="step-txt">Personal Details</div></li>
+      <li class="apply-step-nav-item" data-step="2" onclick="jumpToStep(2)"><div class="step-n">2</div><div class="step-txt">Address Details</div></li>
+      <li class="apply-step-nav-item" data-step="3" onclick="jumpToStep(3)"><div class="step-n">3</div><div class="step-txt">Category &amp; Plan</div></li>
+      <li class="apply-step-nav-item" data-step="4" onclick="jumpToStep(4)"><div class="step-n">4</div><div class="step-txt">Travel Details</div></li>
+      <li class="apply-step-nav-item" data-step="5" onclick="jumpToStep(5)"><div class="step-n">5</div><div class="step-txt">Previous Pass</div></li>
+      <li class="apply-step-nav-item" data-step="6" onclick="jumpToStep(6)"><div class="step-n">6</div><div class="step-txt">Upload Documents</div></li>
+      <li class="apply-step-nav-item" data-step="7" onclick="jumpToStep(7)"><div class="step-n">7</div><div class="step-txt">Payment &amp; Submit</div></li>
+    </ul>
+    <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08)">
+      <a href="dashboard.html" style="color:rgba(255,255,255,.6);font-size:.875rem">← Back to Dashboard</a>
+    </div>
+  </aside>
+
+  <main class="apply-main">
+    <div style="max-width:740px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:1rem">
+        <div>
+          <div style="font-size:.8rem;color:var(--gray-500);margin-bottom:.2rem">Step <span id="currentStepLabel">1</span> of 7</div>
+          <div style="font-weight:800;color:var(--navy);font-size:1.1rem">Bus Pass Renewal Application</div>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button type="button" class="btn btn-outline btn-sm" onclick="saveDraftManually()">💾 Save Draft</button>
+          <a href="dashboard.html" class="btn btn-outline btn-sm" style="border-color:var(--gray-300);color:var(--gray-600)">✕ Cancel</a>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:14%"></div></div>
+      <div id="alertBox"></div>
+
+      <!-- STEP 1: Personal Details -->
+      <div class="step-card form-step active" id="step1">
+        <div class="step-head">
+          <div class="step-badge">👤 Step 1 of 7</div>
+          <h2>Personal Details</h2>
+          <p>Enter your basic personal information exactly as on your official documents.</p>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label required">Full Name</label>
+            <input type="text" class="form-control" id="fullName" placeholder="As on ID proof">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">Father / Guardian Name</label>
+            <input type="text" class="form-control" id="fatherName" placeholder="Father or guardian name">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label required">Date of Birth</label>
+            <input type="date" class="form-control" id="dob">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">Gender</label>
+            <select class="form-control form-select" id="gender">
+              <option value="">Select gender</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label required">Mobile Number</label>
+            <input type="tel" class="form-control" id="mobile" maxlength="10" placeholder="10-digit number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email ID <span style="color:var(--gray-400);font-weight:400">(optional)</span></label>
+            <input type="email" class="form-control" id="emailId" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="step-nav-btns">
+          <div></div>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(1)">Next: Address Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Address Details -->
+      <div class="step-card form-step" id="step2">
+        <div class="step-head">
+          <div class="step-badge">🏠 Step 2 of 7</div>
+          <h2>Address Details</h2>
+          <p>Your current residential address for correspondence.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Full Address</label>
+          <textarea class="form-control" id="fullAddress" rows="3" placeholder="House No., Street, Area..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label required">City / Village</label>
+            <input type="text" class="form-control" id="cityVillage" placeholder="City or village name">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">District</label>
+            <select class="form-control form-select" id="district">
+              <option value="">Select district</option>
+              <option>Vijayawada</option><option>Guntur</option><option>Visakhapatnam</option><option>Tirupati</option><option>Kurnool</option><option>Rajahmundry</option><option>Nellore</option><option>Kakinada</option><option>Eluru</option><option>Kadapa</option><option>Anantapur</option><option>Ongole</option><option>Srikakulam</option><option>Vizianagaram</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="max-width:220px">
+          <label class="form-label required">Pincode</label>
+          <input type="text" class="form-control" id="pincode" maxlength="6" placeholder="6-digit pincode">
+        </div>
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(2)">Next: Category &amp; Plan →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Category & Plan -->
+      <div class="step-card form-step" id="step3">
+        <div class="step-head">
+          <div class="step-badge">🎓 Step 3 of 7</div>
+          <h2>Pass Category &amp; Plan</h2>
+          <p>Select your pass category, duration plan, and fill in the relevant details.</p>
+        </div>
+        <label class="form-label required">Pass Category</label>
+        <div class="category-select">
+          <div class="category-card selected" id="catStudent" onclick="selectCategory('Student')">
+            <div class="cat-icon">🎓</div>
+            <h3>Student Pass</h3>
+            <p>School &amp; college students</p>
+          </div>
+          <div class="category-card" id="catEmployee" onclick="selectCategory('Employee')">
+            <div class="cat-icon">💼</div>
+            <h3>Employee Pass</h3>
+            <p>Working professionals</p>
+          </div>
+          <div class="category-card" id="catGeneral" onclick="selectCategory('General')">
+            <div class="cat-icon">🪪</div>
+            <h3>General Pass</h3>
+            <p>Citizens &amp; daily commuters</p>
+          </div>
+        </div>
+
+        <label class="form-label required">Pass Plan Duration</label>
+        <div class="plan-select">
+          <div class="plan-card selected" id="planMonthly" onclick="selectPlan('Monthly')">
+            <div><div class="plan-name">Monthly</div><div class="plan-days">30 days validity</div></div>
+            <div class="plan-price" id="priceMonthly">₹150</div>
+          </div>
+          <div class="plan-card" id="planQuarterly" onclick="selectPlan('Quarterly')">
+            <div><div class="plan-name">Quarterly</div><div class="plan-days">90 days validity</div></div>
+            <div class="plan-price" id="priceQuarterly">₹400</div>
+          </div>
+          <div class="plan-card" id="planAnnual" onclick="selectPlan('Annual')">
+            <div><div class="plan-name">Annual</div><div class="plan-days">365 days validity</div></div>
+            <div class="plan-price" id="priceAnnual">₹1,400</div>
+          </div>
+        </div>
+
+        <div id="studentFields">
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label required">College / School Name</label><input type="text" class="form-control" id="collegeName" placeholder="Institution name"></div>
+            <div class="form-group"><label class="form-label required">College ID Number</label><input type="text" class="form-control" id="collegeId" placeholder="ID number"></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label required">Course / Class</label><input type="text" class="form-control" id="course" placeholder="e.g. B.Tech CSE, Class 11"></div>
+            <div class="form-group"><label class="form-label">College Address</label><input type="text" class="form-control" id="collegeAddress" placeholder="College location"></div>
+          </div>
+        </div>
+        <div id="employeeFields" class="hidden">
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label required">Company / Office Name</label><input type="text" class="form-control" id="companyName" placeholder="Employer name"></div>
+            <div class="form-group"><label class="form-label required">Employee ID</label><input type="text" class="form-control" id="empId" placeholder="Employee ID"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Office Address</label><input type="text" class="form-control" id="officeAddress" placeholder="Office location"></div>
+        </div>
+        <div id="generalFields" class="hidden">
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label required">Occupation / Purpose</label><input type="text" class="form-control" id="occupation" placeholder="e.g. Self-employed, Daily commuter"></div>
+            <div class="form-group"><label class="form-label required">Aadhaar / Gov ID Number</label><input type="text" class="form-control" id="govIdNumber" placeholder="Last 4 digits or ID number"></div>
+          </div>
+        </div>
+
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(3)">Next: Travel Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Travel Details -->
+      <div class="step-card form-step" id="step4">
+        <div class="step-head">
+          <div class="step-badge">🗺️ Step 4 of 7</div>
+          <h2>Travel Details</h2>
+          <p>Enter your daily commute route for the bus pass.</p>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label required">Boarding Point (From)</label>
+            <input type="text" class="form-control" id="boardingPoint" placeholder="e.g. Vijayawada">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">Destination (To)</label>
+            <input type="text" class="form-control" id="destination" placeholder="e.g. Guntur">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Route / Bus Stop Names</label>
+          <textarea class="form-control" id="routeStops" rows="3" placeholder="List major stops between boarding point and destination&#10;e.g. Vijayawada → Mangalagiri → Guntur"></textarea>
+          <div class="form-hint">Optional: List intermediate bus stops for reference</div>
+        </div>
+        <div style="background:var(--sky);border-radius:var(--radius-sm);padding:1rem;margin-top:.5rem">
+          <strong style="color:var(--blue-mid)">📍 Example Route:</strong>
+          <div style="color:var(--gray-600);font-size:.875rem;margin-top:.25rem">From: <strong>Vijayawada</strong> → Via: Mangalagiri → To: <strong>Guntur</strong></div>
+        </div>
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(4)">← Back</button>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(4)">Next: Previous Pass →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Previous Pass -->
+      <div class="step-card form-step" id="step5">
+        <div class="step-head">
+          <div class="step-badge">🎫 Step 5 of 7</div>
+          <h2>Previous Bus Pass Details</h2>
+          <p>Enter details of your existing/expired bus pass for renewal.</p>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Old Bus Pass Number</label>
+            <input type="text" class="form-control" id="oldPassNum" placeholder="Previous pass number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input type="date" class="form-control" id="passExpiry">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Application Type</label>
+          <select class="form-control form-select" id="passType">
+            <option value="">Select type</option>
+            <option value="New">New Application (No previous pass)</option>
+            <option value="Monthly">Monthly Renewal</option>
+            <option value="Quarterly">Quarterly Renewal</option>
+            <option value="Annual">Annual Renewal</option>
+            <option value="Student">Student Pass Renewal</option>
+            <option value="General">General Pass Renewal</option>
+          </select>
+        </div>
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:1rem;color:#92400E;font-size:.875rem">
+          💡 <strong>Tip:</strong> If this is a fresh application, select "New Application" and leave the old pass number blank.
+        </div>
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(5)">← Back</button>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(5)">Next: Upload Documents →</button>
+        </div>
+      </div>
+
+      <!-- STEP 6: Documents -->
+      <div class="step-card form-step" id="step6">
+        <div class="step-head">
+          <div class="step-badge">📎 Step 6 of 7</div>
+          <h2>Upload Documents</h2>
+          <p>Upload clear scans or photos. Accepted: JPG, PNG, PDF (max 5MB each).</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Passport Size Photo</label>
+          <div class="file-upload-area" id="photoArea" onclick="document.getElementById('photoFile').click()">
+            <input type="file" id="photoFile" accept="image/jpeg,image/png" onchange="handleFile(this, 'photoArea', 'photoPreview')">
+            <div class="file-upload-icon">🤳</div>
+            <div class="file-upload-text">Click to upload passport photo</div>
+            <div class="file-upload-hint">JPG or PNG, max 5MB</div>
+          </div>
+          <div id="photoPreview"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">ID Proof (College ID / Employee ID / Aadhaar)</label>
+          <div class="file-upload-area" id="idArea" onclick="document.getElementById('idFile').click()">
+            <input type="file" id="idFile" accept="image/jpeg,image/png,.pdf" onchange="handleFile(this, 'idArea', 'idPreview')">
+            <div class="file-upload-icon">🪪</div>
+            <div class="file-upload-text">Click to upload ID proof</div>
+            <div class="file-upload-hint">JPG, PNG or PDF, max 5MB</div>
+          </div>
+          <div id="idPreview"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Old Bus Pass Copy <span style="color:var(--gray-400);font-weight:400">(optional / if renewal)</span></label>
+          <div class="file-upload-area" id="passArea" onclick="document.getElementById('passFile').click()">
+            <input type="file" id="passFile" accept="image/jpeg,image/png,.pdf" onchange="handleFile(this, 'passArea', 'passPreview')">
+            <div class="file-upload-icon">🎫</div>
+            <div class="file-upload-text">Click to upload old pass copy</div>
+            <div class="file-upload-hint">JPG, PNG or PDF, max 5MB</div>
+          </div>
+          <div id="passPreview"></div>
+        </div>
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(6)">← Back</button>
+          <button class="btn btn-navy btn-lg" onclick="nextStep(6)" id="uploadNextBtn">Next: Payment →</button>
+        </div>
+      </div>
+
+      <!-- STEP 7: Payment -->
+      <div class="step-card form-step" id="step7">
+        <div class="step-head">
+          <div class="step-badge">💳 Step 7 of 7</div>
+          <h2>Payment</h2>
+          <p>Review your dynamic fee breakdown and complete payment to submit.</p>
+        </div>
+        <div class="payment-summary">
+          <div class="payment-row"><span id="feePlanLabel">Bus Pass Fee (Student - Monthly)</span><span id="feeBase">₹ 130</span></div>
+          <div class="payment-row"><span>Processing Charge</span><span id="feeProc">₹ 15</span></div>
+          <div class="payment-row"><span>GST</span><span id="feeGst">₹ 5</span></div>
+          <div class="payment-row"><span>Total Amount</span><span id="feeTotal">₹ 150</span></div>
+        </div>
+        <div style="margin-bottom:1rem;font-weight:700;color:var(--gray-700)">Select Payment Method</div>
+        <div class="payment-methods">
+          <div class="payment-option selected" id="payUPI" onclick="selectPayment('UPI')">
+            <div class="icon">📲</div><div class="label">UPI</div>
+          </div>
+          <div class="payment-option" id="payCard" onclick="selectPayment('Card')">
+            <div class="icon">💳</div><div class="label">Card</div>
+          </div>
+          <div class="payment-option" id="payNet" onclick="selectPayment('NetBanking')">
+            <div class="icon">🏦</div><div class="label">Net Banking</div>
+          </div>
+        </div>
+
+        <div id="upiForm">
+          <div class="form-group">
+            <label class="form-label required">UPI ID</label>
+            <div class="upi-input">
+              <input type="text" class="form-control" id="upiId" placeholder="yourname@upi">
+              <button type="button" class="btn btn-outline" onclick="verifyUPI()">Verify</button>
+            </div>
+          </div>
+          <div id="upiVerified" class="hidden">
+            <div class="alert alert-success">✅ UPI ID verified successfully!</div>
+          </div>
+        </div>
+
+        <div id="cardForm" class="hidden">
+          <div class="card-form">
+            <div class="form-group"><label class="form-label required">Card Number</label><input type="text" class="form-control" id="cardNum" maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCard(this)"></div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label required">Expiry</label><input type="text" class="form-control" id="cardExp" maxlength="5" placeholder="MM/YY"></div>
+              <div class="form-group"><label class="form-label required">CVV</label><input type="password" class="form-control" id="cardCvv" maxlength="3" placeholder="•••"></div>
+            </div>
+            <div class="form-group"><label class="form-label required">Name on Card</label><input type="text" class="form-control" id="cardName" placeholder="As printed on card"></div>
+          </div>
+        </div>
+
+        <div id="netForm" class="hidden">
+          <div class="form-group">
+            <label class="form-label required">Select Bank</label>
+            <select class="form-control form-select" id="bankSelect">
+              <option value="">Choose your bank</option>
+              <option>State Bank of India</option><option>Union Bank (Andhra Bank)</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Canara Bank</option><option>Bank of Baroda</option><option>Punjab National Bank</option><option>Indian Bank</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="step-nav-btns">
+          <button class="btn btn-outline btn-lg" onclick="prevStep(7)">← Back</button>
+          <button class="btn btn-amber btn-xl" onclick="processPayment()" id="payBtn">
+            <span id="payText">🔒 Pay ₹150 &amp; Submit</span>
+            <span id="paySpinner" class="spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="step-card form-step" id="stepSuccess">
+        <div class="success-state">
+          <div class="success-icon">🎉</div>
+          <h2 style="font-family:var(--font-head);font-size:1.55rem;color:var(--navy);margin-bottom:.75rem">Application Submitted!</h2>
+          <p style="color:var(--gray-500);margin-bottom:.5rem">Your bus pass renewal application has been received.</p>
+          <div style="background:var(--sky);border-radius:var(--radius);padding:1.25rem;margin:1.5rem 0;text-align:left">
+            <div style="font-size:.78rem;color:var(--gray-500);margin-bottom:.25rem;font-weight:700">YOUR APPLICATION ID</div>
+            <div style="font-family:'Courier New',monospace;font-size:1.15rem;font-weight:800;color:var(--navy)" id="successAppId">–</div>
+          </div>
+          <p style="color:var(--gray-500);font-size:.9rem;margin-bottom:2rem">Our team will review your documents and update your application status. You will receive a notification once your pass is approved.</p>
+          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+            <a href="dashboard.html" class="btn btn-navy btn-lg">Go to Dashboard</a>
+            <button class="btn btn-outline btn-lg" onclick="window.location.href='apply.html'">Submit Another</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  requireAuth();
+  let currentStep = 1;
+  let maxVisitedStep = 1;
+  let applicationId = null;
+  let existingDocs = {};
+  let selectedCategory = 'Student';
+  let selectedPlan = 'Monthly';
+  let selectedPayment = 'UPI';
+  const TOTAL_STEPS = 7;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = getUser();
+    if (user) {
+      document.getElementById('fullName').value = user.name || '';
+      document.getElementById('mobile').value = user.mobile || '';
+      document.getElementById('emailId').value = user.email || '';
+    }
+    updatePricingUI();
+    await loadDraftIfAny();
+  });
+
+  async function loadDraftIfAny() {
+    const res = await apiRequest('/applications/draft');
+    const d = res?.draft;
+    if (!d) return;
+    applicationId = d._id;
+    existingDocs = d.documents || {};
+
+    if (d.personalDetails) {
+      if (d.personalDetails.fullName) document.getElementById('fullName').value = d.personalDetails.fullName;
+      if (d.personalDetails.fatherGuardianName) document.getElementById('fatherName').value = d.personalDetails.fatherGuardianName;
+      if (d.personalDetails.dateOfBirth) document.getElementById('dob').value = d.personalDetails.dateOfBirth.slice(0, 10);
+      if (d.personalDetails.gender) document.getElementById('gender').value = d.personalDetails.gender;
+      if (d.personalDetails.mobile) document.getElementById('mobile').value = d.personalDetails.mobile;
+      if (d.personalDetails.email) document.getElementById('emailId').value = d.personalDetails.email;
+    }
+    if (d.addressDetails) {
+      document.getElementById('fullAddress').value = d.addressDetails.fullAddress || '';
+      document.getElementById('cityVillage').value = d.addressDetails.cityVillage || '';
+      document.getElementById('district').value = d.addressDetails.district || '';
+      document.getElementById('pincode').value = d.addressDetails.pincode || '';
+    }
+    if (d.passCategory) selectCategory(d.passCategory);
+    if (d.passPlan) selectPlan(d.passPlan);
+    if (d.studentDetails) {
+      document.getElementById('collegeName').value = d.studentDetails.collegeName || '';
+      document.getElementById('collegeId').value = d.studentDetails.collegeIdNumber || '';
+      document.getElementById('course').value = d.studentDetails.courseClass || '';
+      document.getElementById('collegeAddress').value = d.studentDetails.collegeAddress || '';
+    }
+    if (d.employeeDetails) {
+      document.getElementById('companyName').value = d.employeeDetails.companyName || '';
+      document.getElementById('empId').value = d.employeeDetails.employeeId || '';
+      document.getElementById('officeAddress').value = d.employeeDetails.officeAddress || '';
+    }
+    if (d.generalDetails) {
+      document.getElementById('occupation').value = d.generalDetails.occupation || '';
+      document.getElementById('govIdNumber').value = d.generalDetails.idNumber || '';
+    }
+    if (d.travelDetails) {
+      document.getElementById('boardingPoint').value = d.travelDetails.boardingPoint || '';
+      document.getElementById('destination').value = d.travelDetails.destination || '';
+      document.getElementById('routeStops').value = d.travelDetails.routeStops || '';
+    }
+    if (d.previousPassDetails) {
+      document.getElementById('oldPassNum').value = d.previousPassDetails.oldPassNumber || '';
+      if (d.previousPassDetails.expiryDate) document.getElementById('passExpiry').value = d.previousPassDetails.expiryDate.slice(0, 10);
+      if (d.previousPassDetails.passType) document.getElementById('passType').value = d.previousPassDetails.passType;
+    }
+    if (existingDocs.photo) markExistingDoc('photoArea', 'photoPreview', existingDocs.photo);
+    if (existingDocs.idProof) markExistingDoc('idArea', 'idPreview', existingDocs.idProof);
+    if (existingDocs.oldPassCopy) markExistingDoc('passArea', 'passPreview', existingDocs.oldPassCopy);
+    showToast('Loaded your saved draft application', 'info');
+  }
+
+  function markExistingDoc(areaId, previewId, filename) {
+    const area = document.getElementById(areaId);
+    area.style.borderColor = 'var(--green)';
+    area.style.background = '#f0fdf4';
+    document.getElementById(previewId).innerHTML = `<div class="file-preview"><span>✅</span><div><div style="font-weight:600;font-size:.875rem">Previously uploaded: ${escapeHTML(filename)}</div><div style="font-size:.78rem;color:var(--gray-500)">Click box above to replace</div></div></div>`;
+  }
+
+  function updateProgress() {
+    const pct = Math.round((currentStep / TOTAL_STEPS) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('currentStepLabel').textContent = currentStep;
+    document.querySelectorAll('.apply-step-nav-item').forEach(item => {
+      const s = parseInt(item.dataset.step);
+      const circle = item.querySelector('.step-n');
+      item.classList.remove('active', 'done');
+      if (s === currentStep) {
+        item.classList.add('active');
+        circle.textContent = s;
+      } else if (s < currentStep) {
+        item.classList.add('done');
+        circle.textContent = '✓';
+      } else {
+        circle.textContent = s;
+      }
+    });
+  }
+
+  function jumpToStep(n) {
+    if (n <= maxVisitedStep && n !== currentStep) {
+      if (n > currentStep && !validateStep(currentStep)) return;
+      showStep(n);
+    }
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n)?.classList.add('active');
+    currentStep = n;
+    if (n > maxVisitedStep) maxVisitedStep = n;
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep(from) {
+    if (!validateStep(from)) return;
+    if (from < TOTAL_STEPS) showStep(from + 1);
+  }
+
+  function prevStep(from) {
+    if (from > 1) showStep(from - 1);
+  }
+
+  function validateStep(step) {
+    const required = {
+      1: ['fullName','fatherName','dob','gender','mobile'],
+      2: ['fullAddress','cityVillage','district','pincode'],
+      3: [],
+      4: ['boardingPoint','destination'],
+      5: ['passType'],
+      6: [],
+      7: []
+    };
+    for (const id of (required[step] || [])) {
+      const el = document.getElementById(id);
+      if (!el?.value?.trim()) {
+        el?.classList.add('is-invalid');
+        showAlert('alertBox', 'Please fill all required fields', 'error');
+        el?.focus();
+        return false;
+      }
+      el?.classList.remove('is-invalid');
+    }
+    if (step === 1) {
+      const mob = document.getElementById('mobile').value.trim();
+      if (!/^[6-9]\d{9}$/.test(mob)) { showAlert('alertBox', 'Enter a valid 10-digit mobile number', 'error'); return false; }
+    }
+    if (step === 2) {
+      const pin = document.getElementById('pincode').value.trim();
+      if (!/^\d{6}$/.test(pin)) { showAlert('alertBox', 'Enter a valid 6-digit pincode', 'error'); return false; }
+    }
+    if (step === 3) {
+      if (selectedCategory === 'Student') {
+        const cn = document.getElementById('collegeName').value.trim();
+        const ci = document.getElementById('collegeId').value.trim();
+        const cs = document.getElementById('course').value.trim();
+        if (!cn || !ci || !cs) { showAlert('alertBox', 'College name, ID number, and course are required', 'error'); return false; }
+      } else if (selectedCategory === 'Employee') {
+        const cmp = document.getElementById('companyName').value.trim();
+        const ei = document.getElementById('empId').value.trim();
+        if (!cmp || !ei) { showAlert('alertBox', 'Company name and employee ID are required', 'error'); return false; }
+      } else {
+        const occ = document.getElementById('occupation').value.trim();
+        const gid = document.getElementById('govIdNumber').value.trim();
+        if (!occ || !gid) { showAlert('alertBox', 'Occupation and Gov ID number are required', 'error'); return false; }
+      }
+    }
+    if (step === 6) {
+      const hasPhoto = document.getElementById('photoFile').files[0] || existingDocs.photo;
+      const hasId = document.getElementById('idFile').files[0] || existingDocs.idProof;
+      if (!hasPhoto) { showAlert('alertBox', 'Please upload your Passport Size Photo', 'error'); return false; }
+      if (!hasId) { showAlert('alertBox', 'Please upload your ID Proof', 'error'); return false; }
+    }
+    document.getElementById('alertBox').innerHTML = '';
+    return true;
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    document.getElementById('catStudent').classList.toggle('selected', cat === 'Student');
+    document.getElementById('catEmployee').classList.toggle('selected', cat === 'Employee');
+    document.getElementById('catGeneral').classList.toggle('selected', cat === 'General');
+    document.getElementById('studentFields').classList.toggle('hidden', cat !== 'Student');
+    document.getElementById('employeeFields').classList.toggle('hidden', cat !== 'Employee');
+    document.getElementById('generalFields').classList.toggle('hidden', cat !== 'General');
+    updatePricingUI();
+  }
+
+  function selectPlan(plan) {
+    selectedPlan = plan;
+    document.getElementById('planMonthly').classList.toggle('selected', plan === 'Monthly');
+    document.getElementById('planQuarterly').classList.toggle('selected', plan === 'Quarterly');
+    document.getElementById('planAnnual').classList.toggle('selected', plan === 'Annual');
+    updatePricingUI();
+  }
+
+  function updatePricingUI() {
+    document.getElementById('priceMonthly').textContent = formatCurrency(calculatePassFee(selectedCategory, 'Monthly').total);
+    document.getElementById('priceQuarterly').textContent = formatCurrency(calculatePassFee(selectedCategory, 'Quarterly').total);
+    document.getElementById('priceAnnual').textContent = formatCurrency(calculatePassFee(selectedCategory, 'Annual').total);
+
+    const fee = calculatePassFee(selectedCategory, selectedPlan);
+    document.getElementById('feePlanLabel').textContent = `Bus Pass Fee (${selectedCategory} - ${selectedPlan})`;
+    document.getElementById('feeBase').textContent = formatCurrency(fee.baseFee);
+    document.getElementById('feeProc').textContent = formatCurrency(fee.processingFee);
+    document.getElementById('feeGst').textContent = formatCurrency(fee.gst);
+    document.getElementById('feeTotal').textContent = formatCurrency(fee.total);
+    document.getElementById('payText').textContent = `🔒 Pay ${formatCurrency(fee.total)} & Submit`;
+  }
+
+  function selectPayment(method) {
+    selectedPayment = method;
+    ['payUPI','payCard','payNet'].forEach(id => document.getElementById(id)?.classList.remove('selected'));
+    const map = { UPI: 'payUPI', Card: 'payCard', NetBanking: 'payNet' };
+    document.getElementById(map[method])?.classList.add('selected');
+    document.getElementById('upiForm').classList.toggle('hidden', method !== 'UPI');
+    document.getElementById('cardForm').classList.toggle('hidden', method !== 'Card');
+    document.getElementById('netForm').classList.toggle('hidden', method !== 'NetBanking');
+  }
+
+  function verifyUPI() {
+    const id = document.getElementById('upiId').value.trim();
+    if (!id || !id.includes('@')) { showAlert('alertBox', 'Enter a valid UPI ID (e.g. name@upi)', 'error'); return; }
+    document.getElementById('upiVerified').classList.remove('hidden');
+    showToast('UPI ID verified!', 'success');
+  }
+
+  function formatCard(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 16);
+    input.value = val.replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  function handleFile(input, areaId, previewId) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showAlert('alertBox', `${file.name} exceeds 5MB limit`, 'error');
+      input.value = '';
+      return;
+    }
+    const area = document.getElementById(areaId);
+    const preview = document.getElementById(previewId);
+    area.style.borderColor = 'var(--green)';
+    area.style.background = '#f0fdf4';
+    preview.innerHTML = `<div class="file-preview"><span>✅</span><div><div style="font-weight:600;font-size:.875rem">${escapeHTML(file.name)}</div><div style="font-size:.78rem;color:var(--gray-500)">${(file.size/1024).toFixed(1)} KB</div></div></div>`;
+  }
+
+  async function saveDraftManually() {
+    if (!validateStep(1)) return;
+    const appData = buildApplicationData();
+    const appRes = applicationId
+      ? await apiRequest(`/applications/${applicationId}`, { method: 'PUT', body: JSON.stringify(appData) })
+      : await apiRequest('/applications', { method: 'POST', body: JSON.stringify(appData) });
+    if (appRes?.success) {
+      applicationId = appRes.application._id;
+      showToast('Draft saved! You can resume anytime.', 'success');
+    } else {
+      showToast(appRes?.message || 'Fill required fields before saving draft', 'warning');
+    }
+  }
+
+  function validatePaymentInput() {
+    if (selectedPayment === 'UPI') {
+      const upi = document.getElementById('upiId').value.trim();
+      if (!upi || !upi.includes('@')) {
+        showAlert('alertBox', 'Please enter a valid UPI ID (e.g. name@upi)', 'error');
+        return false;
+      }
+    } else if (selectedPayment === 'Card') {
+      const num = document.getElementById('cardNum').value.replace(/\s/g, '');
+      const exp = document.getElementById('cardExp').value.trim();
+      const cvv = document.getElementById('cardCvv').value.trim();
+      const name = document.getElementById('cardName').value.trim();
+      if (num.length < 16 || !/^\d{2}\/\d{2}$/.test(exp) || cvv.length < 3 || !name) {
+        showAlert('alertBox', 'Please fill valid Card Number, Expiry (MM/YY), CVV, and Cardholder Name', 'error');
+        return false;
+      }
+    } else if (selectedPayment === 'NetBanking') {
+      if (!document.getElementById('bankSelect').value) {
+        showAlert('alertBox', 'Please choose your bank for Net Banking', 'error');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function processPayment() {
+    if (!validatePaymentInput()) return;
+    setLoading('payBtn', 'payText', 'paySpinner', true);
+    try {
+      const appData = buildApplicationData();
+      let appRes;
+      if (applicationId) {
+        appRes = await apiRequest(`/applications/${applicationId}`, { method: 'PUT', body: JSON.stringify(appData) });
+      } else {
+        appRes = await apiRequest('/applications', { method: 'POST', body: JSON.stringify(appData) });
+      }
+      if (!appRes?.success) { showAlert('alertBox', appRes?.message || 'Failed to save application', 'error'); return; }
+      applicationId = appRes.application._id;
+
+      const photoFile = document.getElementById('photoFile').files[0];
+      const idFile = document.getElementById('idFile').files[0];
+      const passFile = document.getElementById('passFile').files[0];
+      if (photoFile || idFile || passFile) {
+        const formData = new FormData();
+        if (photoFile) formData.append('photo', photoFile);
+        if (idFile) formData.append('idProof', idFile);
+        if (passFile) formData.append('oldPassCopy', passFile);
+        const token = getToken();
+        const uploadRes = await fetch(`/api/applications/${applicationId}/upload`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        });
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok || !uploadData.success) {
+          showAlert('alertBox', uploadData.message || 'Document upload failed', 'error');
+          return;
+        }
+      }
+
+      const txnId = 'TXN' + Date.now();
+      const payRes = await apiRequest(`/applications/${applicationId}/payment`, {
+        method: 'POST',
+        body: JSON.stringify({ method: selectedPayment, transactionId: txnId })
+      });
+
+      if (!payRes?.success) { showAlert('alertBox', payRes?.message || 'Payment failed. Please try again.', 'error'); return; }
+
+      document.getElementById('successAppId').textContent = payRes.application.applicationId;
+      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+      document.getElementById('stepSuccess').classList.add('active');
+      document.getElementById('progressFill').style.width = '100%';
+    } catch (err) {
+      showAlert('alertBox', 'Server error. Please try again.', 'error');
+    } finally {
+      setLoading('payBtn', 'payText', 'paySpinner', false);
+    }
+  }
+
+  function buildApplicationData() {
+    return {
+      personalDetails: {
+        fullName: document.getElementById('fullName').value.trim(),
+        fatherGuardianName: document.getElementById('fatherName').value.trim(),
+        dateOfBirth: document.getElementById('dob').value,
+        gender: document.getElementById('gender').value,
+        mobile: document.getElementById('mobile').value.trim(),
+        email: document.getElementById('emailId').value.trim()
+      },
+      addressDetails: {
+        fullAddress: document.getElementById('fullAddress').value.trim(),
+        cityVillage: document.getElementById('cityVillage').value.trim(),
+        district: document.getElementById('district').value,
+        pincode: document.getElementById('pincode').value.trim()
+      },
+      passCategory: selectedCategory,
+      passPlan: selectedPlan,
+      studentDetails: selectedCategory === 'Student' ? {
+        collegeName: document.getElementById('collegeName').value.trim(),
+        collegeIdNumber: document.getElementById('collegeId').value.trim(),
+        courseClass: document.getElementById('course').value.trim(),
+        collegeAddress: document.getElementById('collegeAddress').value.trim()
+      } : {},
+      employeeDetails: selectedCategory === 'Employee' ? {
+        companyName: document.getElementById('companyName').value.trim(),
+        employeeId: document.getElementById('empId').value.trim(),
+        officeAddress: document.getElementById('officeAddress').value.trim()
+      } : {},
+      generalDetails: selectedCategory === 'General' ? {
+        occupation: document.getElementById('occupation').value.trim(),
+        idNumber: document.getElementById('govIdNumber').value.trim()
+      } : {},
+      travelDetails: {
+        boardingPoint: document.getElementById('boardingPoint').value.trim(),
+        destination: document.getElementById('destination').value.trim(),
+        routeStops: document.getElementById('routeStops').value.trim()
+      },
+      previousPassDetails: {
+        oldPassNumber: document.getElementById('oldPassNum').value.trim(),
+        expiryDate: document.getElementById('passExpiry').value || null,
+        passType: document.getElementById('passType').value || 'New'
+      }
+    };
+  }
+</script>
+</body>
+</html>

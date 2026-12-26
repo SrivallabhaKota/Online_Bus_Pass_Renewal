@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Bus Pass Renewal Portal – Government of Andhra Pradesh</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.hero {
+  background: radial-gradient(circle at 80% 20%, rgba(37,99,235,.35), transparent 45%),
+              radial-gradient(circle at 15% 85%, rgba(245,158,11,.14), transparent 40%),
+              linear-gradient(135deg, #071324 0%, #0F2342 55%, #1D4ED8 100%);
+  color: white;
+  padding: 5.5rem 2rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; gap: 3.5rem; align-items: center; position: relative; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: .5rem; background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.35); color: #FCD34D; padding: .38rem .95rem; border-radius: 100px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1.25rem; }
+.hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.15rem); font-weight: 800; line-height: 1.14; margin-bottom: 1.2rem; }
+.hero h1 span { color: var(--amber); }
+.hero p { color: rgba(255,255,255,.78); font-size: 1.05rem; margin-bottom: 2rem; line-height: 1.7; max-width: 540px; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-visual { display: flex; flex-direction: column; gap: 1.1rem; }
+.mock-pass {
+  background: rgba(255,255,255,.09);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.mock-pass-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.mock-pass-brand { display: flex; align-items: center; gap: .75rem; }
+.mock-logo { width: 42px; height: 42px; background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 11px; display: grid; place-items: center; font-size: 1.3rem; }
+.mock-pass h3 { font-size: .96rem; font-weight: 700; }
+.mock-pass p { font-size: .75rem; color: rgba(255,255,255,.6); margin: 0; }
+.mock-pass-body { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: center; }
+.mock-avatar { width: 72px; height: 84px; background: rgba(255,255,255,.14); border-radius: 10px; border: 2px solid rgba(255,255,255,.25); display: grid; place-items: center; font-size: 2rem; }
+.mock-info { display: flex; flex-direction: column; gap: .45rem; }
+.mock-field .f-l { font-size: .68rem; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .05em; }
+.mock-field .f-v { font-size: .88rem; font-weight: 700; }
+.mock-badge { display: inline-flex; align-items: center; gap: .3rem; background: var(--green); color: white; padding: .22rem .75rem; border-radius: 100px; font-size: .72rem; font-weight: 700; width: fit-content; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
+.stat-pill { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); padding: 1rem; text-align: center; }
+.stat-pill .num { font-family: var(--font-head); font-size: 1.45rem; font-weight: 800; color: var(--amber); }
+.stat-pill .lbl { font-size: .75rem; color: rgba(255,255,255,.62); margin-top: .15rem; }
+
+.features { padding: 5rem 2rem; background: white; }
+.features-inner { max-width: 1200px; margin: 0 auto; }
+.features-header { text-align: center; margin-bottom: 3rem; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.feature-card { padding: 2rem 1.65rem; border-radius: var(--radius-lg); border: 1.5px solid var(--gray-200); transition: var(--transition); background: white; }
+.feature-card:hover { border-color: var(--blue-mid); transform: translateY(-4px); box-shadow: var(--shadow); }
+.feature-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--sky); display: grid; place-items: center; font-size: 1.55rem; margin-bottom: 1.15rem; }
+.feature-card h3 { font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+.feature-card p { font-size: .9rem; color: var(--gray-500); line-height: 1.6; }
+
+.how-it-works { padding: 5rem 2rem; background: var(--gray-50); }
+.how-inner { max-width: 900px; margin: 0 auto; }
+.step-row { display: grid; grid-template-columns: 76px 1fr; gap: 1.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--gray-200); }
+.step-row:last-child { border-bottom: none; }
+.step-num { width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, var(--navy), var(--blue)); color: white; display: grid; place-items: center; font-family: var(--font-head); font-size: 1.15rem; font-weight: 800; box-shadow: var(--shadow-sm); }
+.step-content h3 { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: .35rem; }
+.step-content p { color: var(--gray-500); font-size: .92rem; line-height: 1.65; }
+
+.info-section { padding: 5rem 2rem; background: linear-gradient(135deg, #071324, #0F2342); color: white; }
+.info-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.info-section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 1rem; }
+.info-section h2 span { color: var(--amber); }
+.info-section p { color: rgba(255,255,255,.78); font-size: .96rem; line-height: 1.7; margin-bottom: 1.5rem; }
+.info-list { display: flex; flex-direction: column; gap: .75rem; }
+.info-item { display: flex; align-items: center; gap: .75rem; color: rgba(255,255,255,.88); font-size: .92rem; }
+.info-item::before { content: '✓'; width: 22px; height: 22px; background: var(--green); border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; flex-shrink: 0; }
+.fees-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: var(--radius-lg); padding: 2rem; backdrop-filter: blur(12px); }
+.fees-card h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 1.25rem; color: var(--amber); }
+.fee-row { display: flex; justify-content: space-between; align-items: center; padding: .8rem 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.fee-row:last-of-type { border-bottom: none; }
+.fee-label { color: rgba(255,255,255,.8); font-size: .92rem; }
+.fee-amount { font-weight: 800; color: white; font-family: var(--font-head); }
+
+footer { background: #050D1A; color: rgba(255,255,255,.65); padding: 2.25rem 2rem; text-align: center; font-size: .875rem; }
+footer a { color: var(--blue-light); }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .hero-inner, .info-inner { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="brand-icon">🚌</div>
+    <div>
+      <div>AP Bus Pass Portal</div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.55);font-weight:400">Govt. of Andhra Pradesh</div>
+    </div>
+  </a>
+  <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="#how-it-works" class="nav-link">How it Works</a>
+    <a href="#fees" class="nav-link">Fees</a>
+    <a href="verify.html" class="nav-link">Verify Pass</a>
+    <a href="login.html" class="nav-btn outline">Login</a>
+    <a href="register.html" class="nav-btn">Register</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">🏛️ Official APSRTC Digital Portal</div>
+      <h1>Renew Your <span>Bus Pass</span> Online — Fast &amp; Secure</h1>
+      <p>Skip the queues. Apply for APSRTC bus pass renewal from anywhere. Upload documents, pay online, and receive your QR-verified digital pass instantly upon approval.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-amber btn-xl">🚌 Apply Now</a>
+        <a href="login.html" class="btn btn-xl" style="background:rgba(255,255,255,.1);color:white;border:1.5px solid rgba(255,255,255,.25)">
+          Login to Dashboard
+        </a>
+        <a href="verify.html" class="btn btn-xl" style="background:transparent;color:#FCD34D;border:1.5px solid rgba(245,158,11,.4)">
+          🔍 Verify Pass
+        </a>
+      </div>
+      <div style="display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap;">
+        <div style="color:rgba(255,255,255,.78);font-size:.86rem;display:flex;align-items:center;gap:.45rem"><span style="color:var(--green);font-weight:800">✓</span> 100% Online Process</div>
+        <div style="color:rgba(255,255,255,.78);font-size:.86rem;display:flex;align-items:center;gap:.45rem"><span style="color:var(--green);font-weight:800">✓</span> Instant QR Bus Pass</div>
+        <div style="color:rgba(255,255,255,.78);font-size:.86rem;display:flex;align-items:center;gap:.45rem"><span style="color:var(--green);font-weight:800">✓</span> Student, Employee &amp; General</div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="mock-pass">
+        <div class="mock-pass-header">
+          <div class="mock-pass-brand">
+            <div class="mock-logo">🚌</div>
+            <div><h3>APSRTC Digital Bus Pass</h3><p>Government of Andhra Pradesh</p></div>
+          </div>
+          <div class="mock-badge">✓ ACTIVE</div>
+        </div>
+        <div class="mock-pass-body">
+          <div class="mock-avatar">👤</div>
+          <div class="mock-info">
+            <div class="mock-field"><div class="f-l">Passenger Name</div><div class="f-v">Ravi Kumar Sharma</div></div>
+            <div class="mock-field"><div class="f-l">Route</div><div class="f-v">Vijayawada ↔ Guntur</div></div>
+            <div class="mock-field"><div class="f-l">Category &amp; Plan</div><div class="f-v">Student (Monthly)</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill"><div class="num">50K+</div><div class="lbl">Active Passes</div></div>
+        <div class="stat-pill"><div class="num">200+</div><div class="lbl">Routes Covered</div></div>
+        <div class="stat-pill"><div class="num">24/7</div><div class="lbl">Online Service</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="features-inner">
+    <div class="features-header">
+      <p style="color:var(--blue-mid);font-weight:700;margin-bottom:.5rem;text-transform:uppercase;font-size:.82rem;letter-spacing:.08em">Why Choose Online Renewal</p>
+      <h2 class="section-title" style="text-align:center">Everything You Need in One Portal</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">⚡</div><h3>Instant Application</h3><p>Fill your renewal form online in minutes with our guided 7-step application wizard and draft auto-save.</p></div>
+      <div class="feature-card"><div class="feature-icon">📄</div><h3>Digital Upload</h3><p>Upload passport photo, ID proof, and old pass copy — no physical counter submission required.</p></div>
+      <div class="feature-card"><div class="feature-icon">💳</div><h3>Dynamic Fee &amp; Payment</h3><p>Pay exact pass fees via UPI, Card, or Net Banking with instant receipt generation.</p></div>
+      <div class="feature-card"><div class="feature-icon">📊</div><h3>Live Tracking</h3><p>Track your application status in real-time from submission through admin review to approval.</p></div>
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>QR Digital Bus Pass</h3><p>Receive a scannable QR-coded digital bus pass on your dashboard that conductors can verify anytime.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔒</div><h3>Secure &amp; Official</h3><p>JWT-authenticated sessions, bcrypt password hashing, and role-based admin verification.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works" id="how-it-works">
+  <div class="how-inner">
+    <div style="text-align:center;margin-bottom:3rem">
+      <p style="color:var(--blue-mid);font-weight:700;text-transform:uppercase;font-size:.82rem;letter-spacing:.08em;margin-bottom:.5rem">Simple Process</p>
+      <h2 class="section-title" style="text-align:center">How to Renew Your Bus Pass</h2>
+    </div>
+    <div class="steps-list">
+      <div class="step-row">
+        <div><div class="step-num">01</div></div>
+        <div class="step-content"><h3>Register &amp; Login</h3><p>Create your account with your mobile number, email ID, and password. Login securely with JWT authentication.</p></div>
+      </div>
+      <div class="step-row">
+        <div><div class="step-num">02</div></div>
+        <div class="step-content"><h3>Fill 7-Step Renewal Form</h3><p>Enter personal details, address, pass category (Student, Employee, or General), plan duration, travel route, and previous pass info.</p></div>
+      </div>
+      <div class="step-row">
+        <div><div class="step-num">03</div></div>
+        <div class="step-content"><h3>Upload Documents</h3><p>Upload your passport size photo, ID proof (Aadhaar/College/Employee ID), and old bus pass copy securely.</p></div>
+      </div>
+      <div class="step-row">
+        <div><div class="step-num">04</div></div>
+        <div class="step-content"><h3>Make Payment</h3><p>Pay the renewal fee via UPI, Debit/Credit Card, or Net Banking. Receive instant payment confirmation.</p></div>
+      </div>
+      <div class="step-row">
+        <div><div class="step-num">05</div></div>
+        <div class="step-content"><h3>Admin Review &amp; Approval</h3><p>The transit administration reviews your documents and approves your pass or provides remarks.</p></div>
+      </div>
+      <div class="step-row">
+        <div><div class="step-num">06</div></div>
+        <div class="step-content"><h3>Download &amp; Verify Digital Pass</h3><p>Your digital bus pass with unique QR code is generated automatically. Print, download PDF, or verify online.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section" id="fees">
+  <div class="info-inner">
+    <div>
+      <h2>Why Go <span>Paperless</span> with Digital Bus Pass?</h2>
+      <p>The AP Bus Pass Portal streamlines the entire renewal lifecycle. No more waiting in long queues or visiting the bus depot. Apply from anywhere, anytime.</p>
+      <div class="info-list">
+        <div class="info-item">Available 24×7 — no office hours restriction</div>
+        <div class="info-item">Instant online QR verification for conductors</div>
+        <div class="info-item">Real-time notifications on application status</div>
+        <div class="info-item">Secure document storage &amp; verification</div>
+        <div class="info-item">Monthly, Quarterly, and Annual pass plans</div>
+        <div class="info-item">Download or print your pass anytime</div>
+      </div>
+    </div>
+    <div class="fees-card">
+      <h3>💳 Renewal Fee Structure</h3>
+      <div class="fee-row"><div class="fee-label">Student Monthly Pass</div><div class="fee-amount">₹ 150</div></div>
+      <div class="fee-row"><div class="fee-label">Student Quarterly Pass</div><div class="fee-amount">₹ 400</div></div>
+      <div class="fee-row"><div class="fee-label">Employee Monthly Pass</div><div class="fee-amount">₹ 250</div></div>
+      <div class="fee-row"><div class="fee-label">General Monthly Pass</div><div class="fee-amount">₹ 300</div></div>
+      <div class="fee-row"><div class="fee-label">General Annual Pass</div><div class="fee-amount">₹ 2,800</div></div>
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);">
+        <a href="register.html" class="btn btn-amber btn-full btn-lg">Apply for Renewal →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Andhra Pradesh State Road Transport Corporation (APSRTC). All Rights Reserved.</p>
+  <p style="margin-top:.5rem">
+    Powered by AP Digital Services |
+    <a href="verify.html">Verify Pass</a> |
+    <a href="#" onclick="openPolicyModal('Privacy Policy');return false;">Privacy Policy</a> |
+    <a href="#" onclick="openPolicyModal('Terms of Service');return false;">Terms of Service</a> |
+    <a href="admin-login.html">Admin Login</a>
+  </p>
+</footer>
+
+<div class="modal-overlay" id="policyModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title" id="policyTitle">Policy</div>
+      <button class="modal-close" onclick="document.getElementById('policyModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="policyBody" style="font-size:.92rem;color:var(--gray-600);line-height:1.7"></div>
+    <div class="modal-footer">
+      <button class="btn btn-navy" onclick="document.getElementById('policyModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script>
+function openPolicyModal(title) {
+  document.getElementById('policyTitle').textContent = title;
+  document.getElementById('policyBody').innerHTML = title === 'Privacy Policy'
+    ? '<p>All personal information, photographs, and ID proofs submitted on the AP Bus Pass Portal are used solely for issuing and verifying digital APSRTC transit passes. Credentials are encrypted using bcrypt and sessions are secured via JWT.</p>'
+    : '<p>Digital bus passes issued through this portal are non-transferable and valid only for the holder and route specified on the pass. Passengers must present their digital QR pass for verification upon conductor request.</p>';
+  document.getElementById('policyModal').classList.add('open');
+}
+</script>
+</body>
+</html>

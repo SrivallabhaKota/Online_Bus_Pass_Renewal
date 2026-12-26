@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Digital Bus Pass – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { background: linear-gradient(135deg, #0A192F 0%, #132F5B 55%, #1D4ED8 100%); min-height: 100vh; display: flex; flex-direction: column; }
+.verify-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.25rem; }
+.verify-card { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 560px; overflow: hidden; animation: slideUp .4s ease; }
+.verify-header { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 2rem 2rem 1.75rem; color: white; text-align: center; }
+.verify-header .icon { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, var(--amber), #F97316); display: grid; place-items: center; font-size: 1.7rem; margin: 0 auto .9rem; }
+.verify-header h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: .3rem; }
+.verify-header p { color: rgba(255,255,255,.72); font-size: .88rem; }
+.verify-body { padding: 2rem; }
+.verify-result { margin-top: 1.5rem; border-radius: var(--radius); padding: 1.35rem; border: 2px solid var(--gray-200); animation: fadeIn .3s ease; }
+.verify-result.valid { background: #ECFDF5; border-color: var(--green); }
+.verify-result.invalid { background: #FEF2F2; border-color: var(--red); }
+.verify-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,.08); font-size: .88rem; }
+.verify-meta .lbl { font-size: .72rem; text-transform: uppercase; color: var(--gray-500); font-weight: 700; }
+.verify-meta .val { font-weight: 700; color: var(--navy); }
+@media (max-width: 520px) { .verify-meta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="brand-icon">🚌</div>
+    <div>
+      <div>AP Bus Pass Portal</div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.55);font-weight:400">Govt. of Andhra Pradesh</div>
+    </div>
+  </a>
+  <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="verify.html" class="nav-link" style="color:var(--amber);font-weight:700">Verify Pass</a>
+    <a href="login.html" class="nav-btn outline">Login</a>
+    <a href="register.html" class="nav-btn">Register</a>
+  </div>
+</nav>
+
+<div class="verify-wrap">
+  <div class="verify-card">
+    <div class="verify-header">
+      <div class="icon">🔍</div>
+      <h1>Bus Pass Verification</h1>
+      <p>Verify an APSRTC digital bus pass using Pass Number or QR scan payload</p>
+    </div>
+    <div class="verify-body">
+      <form id="verifyForm">
+        <div class="form-group">
+          <label class="form-label required">Pass Number or Scanned QR Text</label>
+          <input type="text" class="form-control" id="passInput" placeholder="e.g. BP1234567890" required>
+          <div class="form-hint">Enter the 12-character pass number (starting with BP) or paste QR JSON data.</div>
+        </div>
+        <button type="submit" class="btn btn-navy btn-full btn-lg" id="verifyBtn">
+          <span id="verifyText">🔍 Verify Bus Pass</span>
+          <span id="verifySpinner" class="spinner hidden"></span>
+        </button>
+      </form>
+      <div id="verifyResult"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const pass = params.get('pass');
+    if (pass) {
+      document.getElementById('passInput').value = pass;
+      runVerify(pass);
+    }
+  });
+
+  document.getElementById('verifyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runVerify(document.getElementById('passInput').value);
+  });
+
+  async function runVerify(rawInput) {
+    let passNumber = (rawInput || '').trim();
+    if (!passNumber) return;
+
+    // Support pasting full QR JSON string
+    if (passNumber.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(passNumber);
+        if (parsed.passNumber) passNumber = parsed.passNumber;
+      } catch (_) {}
+    }
+
+    setLoading('verifyBtn', 'verifyText', 'verifySpinner', true);
+    const resultEl = document.getElementById('verifyResult');
+    try {
+      const res = await fetch(`/api/applications/verify/${encodeURIComponent(passNumber)}`);
+      const data = await res.json();
+      if (!data.success) {
+        resultEl.innerHTML = `
+          <div class="verify-result invalid">
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <span style="font-size:1.75rem">❌</span>
+              <div>
+                <div style="font-weight:800;color:var(--red-dark)">Invalid or Unverified Pass</div>
+                <div style="font-size:.86rem;color:var(--gray-600)">${escapeHTML(data.message || 'No matching approved pass found.')}</div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const p = data.pass;
+      const isValid = data.valid;
+      resultEl.innerHTML = `
+        <div class="verify-result ${isValid ? 'valid' : 'invalid'}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem">
+            <div style="display:flex;align-items:center;gap:.85rem">
+              ${p.photo ? `<img src="${escapeHTML(getFileUrl(p.photo))}" style="width:52px;height:60px;object-fit:cover;border-radius:8px;border:2px solid white;box-shadow:var(--shadow-sm)">` : `<div style="width:52px;height:60px;border-radius:8px;background:var(--navy);color:white;display:grid;place-items:center;font-size:1.5rem">👤</div>`}
+              <div>
+                <div style="font-weight:800;font-size:1.05rem;color:var(--navy)">${escapeHTML(p.holderName)}</div>
+                <div style="font-size:.82rem;color:var(--gray-600)">🔖 ${escapeHTML(p.passNumber)}</div>
+              </div>
+            </div>
+            <span class="badge ${isValid ? 'badge-success' : 'badge-danger'}">${isValid ? '✓ VALID PASS' : '✕ EXPIRED'}</span>
+          </div>
+          <div class="verify-meta">
+            <div><div class="lbl">Route</div><div class="val">${escapeHTML(p.boardingPoint)} ↔ ${escapeHTML(p.destination)}</div></div>
+            <div><div class="lbl">Category &amp; Plan</div><div class="val">${escapeHTML(p.category)} (${escapeHTML(p.plan)})</div></div>
+            <div><div class="lbl">Issued On</div><div class="val">${formatDate(p.validFrom)}</div></div>
+            <div><div class="lbl">Valid Until</div><div class="val">${formatDate(p.validUntil)}</div></div>
+          </div>
+        </div>`;
+    } catch (err) {
+      resultEl.innerHTML = `<div class="verify-result invalid">Unable to reach verification server.</div>`;
+    } finally {
+      setLoading('verifyBtn', 'verifyText', 'verifySpinner', false);
+    }
+  }
+</script>
+</body>
+</html>

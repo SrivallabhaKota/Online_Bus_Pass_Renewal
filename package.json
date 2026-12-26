@@ -1,0 +1,11 @@
+{
+  "name": "ap-bus-pass-renewal-portal",
+  "version": "1.0.0",
+  "description": "AP Bus Pass Renewal Portal (Supabase PostgreSQL & Storage)",
+  "scripts": {
+    "postinstall": "npm install --prefix server",
+    "install-server": "npm install --prefix server",
+    "start": "node server/server.js",
+    "dev": "npm run dev --prefix server"
+  }
+}

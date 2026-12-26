@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – AP Bus Pass Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { background: radial-gradient(circle at 20% 20%, rgba(37,99,235,.35), transparent 45%), linear-gradient(135deg, #071324 0%, #1D4ED8 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.auth-card { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 440px; overflow: hidden; animation: slideUp .4s ease; }
+.auth-header { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 2.35rem 2.35rem 1.85rem; text-align: center; }
+.auth-logo { width: 60px; height: 60px; background: linear-gradient(135deg, var(--amber), #F97316); border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; margin: 0 auto 1rem; box-shadow: 0 8px 20px rgba(245,158,11,.3); }
+.auth-header h1 { color: white; font-size: 1.5rem; font-weight: 800; margin-bottom: .3rem; }
+.auth-header p { color: rgba(255,255,255,.7); font-size: .88rem; }
+.auth-body { padding: 2.25rem; }
+.auth-footer { text-align: center; padding-top: 1.25rem; color: var(--gray-500); font-size: .88rem; }
+.auth-footer a { color: var(--blue-mid); font-weight: 700; }
+.input-icon { position: relative; }
+.input-icon .icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); font-size: 1rem; }
+.input-icon .form-control { padding-left: 2.75rem; padding-right: 2.5rem; }
+.password-toggle { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1rem; color: var(--gray-400); user-select: none; }
+.divider-or { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; color: var(--gray-400); font-size: .84rem; }
+.divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+.back-link { position: fixed; top: 1.5rem; left: 1.5rem; display: flex; align-items: center; gap: .5rem; color: rgba(255,255,255,.78); font-size: .88rem; font-weight: 600; transition: var(--transition); }
+.back-link:hover { color: white; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">← Back to Home</a>
+
+<div class="auth-card">
+  <div class="auth-header">
+    <div class="auth-logo">🚌</div>
+    <h1>Welcome Back</h1>
+    <p>Login to your AP Bus Pass account</p>
+  </div>
+  <div class="auth-body">
+    <div id="alert-container"></div>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label required">Mobile Number or Email</label>
+        <div class="input-icon">
+          <span class="icon">📱</span>
+          <input type="text" class="form-control" id="identifier" placeholder="9876543210 or email@example.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label required">Password</label>
+        <div class="input-icon relative">
+          <span class="icon">🔒</span>
+          <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+          <span class="password-toggle" onclick="togglePassword('password', this)">👁</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.25rem;">
+        <a href="#" onclick="openForgotModal();return false;" style="color:var(--blue-mid);font-size:.86rem;font-weight:600">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-navy btn-full btn-lg" id="loginBtn">
+        <span id="loginText">Login to Dashboard</span>
+        <span id="loginSpinner" class="spinner hidden"></span>
+      </button>
+    </form>
+    <div class="divider-or">or</div>
+    <a href="admin-login.html" class="btn btn-outline btn-full" style="border-color:var(--gray-300);color:var(--gray-700)">
+      🛡️ Admin Login
+    </a>
+    <div class="auth-footer">
+      Don't have an account? <a href="register.html">Register Now</a>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">🔐 Reset Password</div>
+      <button class="modal-close" onclick="closeForgotModal()">✕</button>
+    </div>
+    <form id="forgotForm">
+      <div class="modal-body">
+        <div id="forgotAlert"></div>
+        <p style="font-size:.88rem;color:var(--gray-500);margin-bottom:1.1rem">Verify your registered email address and mobile number to set a new password.</p>
+        <div class="form-group">
+          <label class="form-label required">Registered Email ID</label>
+          <input type="email" class="form-control" id="resetEmail" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">Registered Mobile Number</label>
+          <input type="tel" class="form-control" id="resetMobile" maxlength="10" placeholder="10-digit mobile" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label required">New Password</label>
+          <input type="password" class="form-control" id="resetNewPw" placeholder="Min. 6 characters" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeForgotModal()">Cancel</button>
+        <button type="submit" class="btn btn-navy" id="resetBtn">
+          <span id="resetText">Reset Password</span>
+          <span id="resetSpinner" class="spinner hidden"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="assets/js/utils.js"></script>
+<script>
+  const token = getToken();
+  const user = getUser();
+  if (token && user) {
+    window.location.href = user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const identifier = document.getElementById('identifier').value.trim();
+    const password = document.getElementById('password').value;
+    if (!identifier || !password) { showAlert('alert-container', 'Please fill all fields', 'error'); return; }
+
+    setLoading('loginBtn', 'loginText', 'loginSpinner', true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showToast('Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = data.user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+        }, 700);
+      } else {
+        showAlert('alert-container', data.message || 'Login failed', 'error');
+      }
+    } catch (err) {
+      showAlert('alert-container', 'Server error. Please try again.', 'error');
+    } finally {
+      setLoading('loginBtn', 'loginText', 'loginSpinner', false);
+    }
+  });
+
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  }
+
+  function openForgotModal() { document.getElementById('forgotModal').classList.add('open'); }
+  function closeForgotModal() { document.getElementById('forgotModal').classList.remove('open'); }
+
+  document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('resetEmail').value.trim();
+    const mobile = document.getElementById('resetMobile').value.trim();
+    const newPassword = document.getElementById('resetNewPw').value;
+    if (!email || !mobile || newPassword.length < 6) {
+      showAlert('forgotAlert', 'Enter valid email, mobile, and password (min 6 chars)', 'error');
+      return;
+    }
+    setLoading('resetBtn', 'resetText', 'resetSpinner', true);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, mobile, newPassword })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message, 'success');
+        closeForgotModal();
+        document.getElementById('identifier').value = email;
+      } else {
+        showAlert('forgotAlert', data.message || 'Reset failed', 'error');
+      }
+    } catch {
+      showAlert('forgotAlert', 'Server error. Try again.', 'error');
+    } finally {
+      setLoading('resetBtn', 'resetText', 'resetSpinner', false);
+    }
+  });
+</script>
+</body>
+</html>
